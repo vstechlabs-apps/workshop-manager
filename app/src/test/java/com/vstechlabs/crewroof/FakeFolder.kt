@@ -1,41 +1,56 @@
 package com.vstechlabs.crewroof
 
-import android.content.pm.ProviderInfo
+import android.content.ContentProvider
+import android.content.ContentValues
 import android.database.MatrixCursor
 import android.net.Uri
-import android.os.CancellationSignal
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
-import android.provider.DocumentsProvider
 import java.io.File
 import java.io.FileNotFoundException
 import java.nio.file.Files
 import org.robolectric.Robolectric
 
-/** A folder as the phone's Files app gives it, kept in a real one. Can be broken like a memory card that was taken out. */
-class FakeFolder : DocumentsProvider() {
+/**
+ * A folder as the phone's Files app gives it, kept in a real one. Can be broken like a memory card that was taken out. Not Android's own
+ * DocumentsProvider, as Robolectric asks that one in a way it no longer answers.
+ */
+class FakeFolder : ContentProvider() {
     private fun file(id: String) = File(dir, id.removePrefix("root").trimStart('/'))
-    private fun row(c: MatrixCursor, f: File, id: String) = c.newRow().add(Document.COLUMN_DOCUMENT_ID, id).add(Document.COLUMN_DISPLAY_NAME, f.name).add(Document.COLUMN_SIZE, f.length()).add(Document.COLUMN_MIME_TYPE, if (f.isDirectory) Document.MIME_TYPE_DIR else "x/y")
     private fun check() { if (broken) throw FileNotFoundException("gone") }
 
     override fun onCreate() = true
-    override fun queryRoots(projection: Array<out String>?) = MatrixCursor(emptyArray())
-    override fun queryDocument(documentId: String, projection: Array<out String>?) = MatrixCursor(COLUMNS).also { row(it, file(documentId), documentId) }
-    override fun queryChildDocuments(parent: String, projection: Array<out String>?, sort: String?) = MatrixCursor(projection ?: COLUMNS).also { c -> check(); file(parent).listFiles().orEmpty().forEach { f -> row(c, f, "$parent/${f.name}") } }
-    override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor { check(); return ParcelFileDescriptor.open(file(documentId), ParcelFileDescriptor.parseMode(mode)) }
-    override fun isChildDocument(parent: String, documentId: String) = documentId.startsWith(parent)
-    override fun createDocument(parent: String, mime: String, name: String): String { check(); val f = File(file(parent), name); if (mime == Document.MIME_TYPE_DIR) f.mkdirs() else f.createNewFile(); return "$parent/$name" }
-    override fun deleteDocument(documentId: String) { file(documentId).delete() }
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?) = MatrixCursor(projection!!).also { c ->
+        if (broken) throw IllegalStateException("gone")
+        val parent = DocumentsContract.getDocumentId(uri)
+        file(parent).listFiles().orEmpty().forEach { f -> c.newRow().add(Document.COLUMN_DOCUMENT_ID, "$parent/${f.name}").add(Document.COLUMN_DISPLAY_NAME, f.name).add(Document.COLUMN_SIZE, f.length()) }
+    }
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor { check(); return ParcelFileDescriptor.open(file(DocumentsContract.getDocumentId(uri)), ParcelFileDescriptor.parseMode(mode)) }
+
+    @Suppress("DEPRECATION")
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        val uri = extras!!.getParcelable<Uri>("uri")!!; val id = DocumentsContract.getDocumentId(uri)
+        if (method == "android:deleteDocument") { file(id).delete(); return null }
+        check(); assert(method == "android:createDocument")
+        val name = extras.getString(Document.COLUMN_DISPLAY_NAME)!!; val f = File(file(id), name)
+        if (extras.getString(Document.COLUMN_MIME_TYPE) == Document.MIME_TYPE_DIR) f.mkdirs() else f.createNewFile()
+        return Bundle().apply { putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(uri, "$id/$name")) }
+    }
+
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, selection: String?, args: Array<out String>?) = 0
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
 
     companion object {
-        private val COLUMNS = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_SIZE, Document.COLUMN_MIME_TYPE)
         lateinit var dir: File
         var broken = false
 
         fun make(): Uri {
             dir = Files.createTempDirectory("folder").toFile(); broken = false
-            Robolectric.buildContentProvider(FakeFolder::class.java).create(ProviderInfo().apply { authority = "test.folder"; exported = true; grantUriPermissions = true; readPermission = "android.permission.MANAGE_DOCUMENTS"; writePermission = readPermission })
+            Robolectric.setupContentProvider(FakeFolder::class.java, "test.folder")
             return DocumentsContract.buildTreeDocumentUri("test.folder", "root")
         }
     }
