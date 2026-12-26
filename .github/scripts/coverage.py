@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 # Percent of lines. Raise these when coverage grows; never lower them to get a build through.
-FLOOR = {}
+FLOOR = {"app": 95, "logic": 99, "data": 97, "ui": 97, "total": 97}
 
 
 def main(path):
