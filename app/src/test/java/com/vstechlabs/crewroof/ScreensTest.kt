@@ -212,7 +212,7 @@ class ScreensTest {
     @Test fun automaticBackupFromSettings() {
         val tree = FakeFolder.make(); fill(Sample.shop()); start(); icon("Settings"); tap("Automatic backup"); see("Google Drive", part = true); tap("Choose folder"); fun answer() = shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(tree)) }
         answer(); until("the toast") { ShadowToast.getTextOfLatestToast() == "Automatic backup is on" }; see("On. Last saved", part = true); paint("40-records")
-        val before = shop; app.store.update { Shop() }; tap("Restore from the folder"); answer(); see("Replace everything in the app?"); tapLast("Restore"); until("the records") { shop == before }
+        val before = shop; app.store.update { Shop() }; tap("Restore from the folder"); answer(); see("Replace everything in the app?"); tapLast("Restore"); until("the restore") { shop == before && ShadowToast.getTextOfLatestToast() == "Backup restored" }
         FakeFolder.broken = true; tap("Restore from the folder"); answer(); until("the toast") { ShadowToast.getTextOfLatestToast() == "No CrewRoof copies were found in this folder" }
         tap("Automatic backup"); tap("Stop"); assertEquals("", app.prefs.settings.value.autoFolder)
     }
@@ -337,7 +337,7 @@ class ScreensTest {
         start(); icon("Settings"); paint("16-settings"); tap("Back up"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(to)) }; until("the toast") { ShadowToast.getTextOfLatestToast() == "Backup saved" }
         val before = shop; app.store.update { Shop() }
         tap("Restore"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("bad", ByteArray(4)))) }; until("the toast") { ShadowToast.getTextOfLatestToast() == "This isn't a complete CrewRoof backup" }
-        tap("Restore"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("b", zip.toByteArray()))) }; see("Replace everything in the app?"); see("Workers: 5", part = true); tapLast("Restore"); until("the records") { shop == before }
+        tap("Restore"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("b", zip.toByteArray()))) }; see("Replace everything in the app?"); see("Workers: 5", part = true); tapLast("Restore"); until("the restore") { shop == before && ShadowToast.getTextOfLatestToast() == "Backup restored" }
         tap("History of changes"); see("Anil · ", part = true); paint("17-history"); icon("Back"); tap("Fri"); assertEquals(java.time.DayOfWeek.FRIDAY, shop.payDay); icon("Less: A full day is"); assertEquals(450, shop.full)
         for (t in listOf("Tips and features", "What's new", "Is my data safe?", "Open source licences")) { tap(t); see("Close"); tap("Close") }
         tap("Contact"); assertTrue(shadowOf(activity).nextStartedActivity.dataString!!.startsWith("mailto:vstechlabs.apps@gmail.com")); tap("Check for updates"); tap("Open Google Play"); assertEquals("market://details?id=${app.packageName}", shadowOf(activity).nextStartedActivity.dataString)
