@@ -38,13 +38,13 @@ data class Totals(val minutes: Int, val dayCount: Double, val otMinutes: Int, va
 
 object Pay {
     /** a × b ÷ c, half up, without overflow. */
-    private fun share(a: Long, b: Int, c: Int): Long {
+    internal fun share(a: Long, b: Long, c: Int): Long {
         val d = BigInteger.valueOf(c.toLong().coerceAtLeast(1))
-        return (BigInteger.valueOf(a) * BigInteger.valueOf(2L * b) + d).divide(d * BigInteger.TWO).toLong()
+        return (BigInteger.valueOf(a) * BigInteger.valueOf(b) * BigInteger.TWO + d).divide(d * BigInteger.TWO).toLong()
     }
 
-    fun work(d: Day): Long = share(d.wage, d.minutes, d.full)
-    fun overtime(d: Day): Long = share(d.ot, d.otMinutes, 60)
+    fun work(d: Day): Long = share(d.wage, d.minutes.toLong(), d.full)
+    fun overtime(d: Day): Long = share(d.ot, d.otMinutes.toLong(), 60)
     fun of(d: Day): Long = work(d) + overtime(d)
 
     /** What each part of a day costs; together always exactly the day's pay. */
@@ -52,7 +52,7 @@ object Pay {
         var m = 0; var o = 0; var before = 0L
         return d.parts.map { p ->
             m += p.minutes; o += p.ot
-            val now = share(d.wage, m, d.full) + share(d.ot, o, 60)
+            val now = share(d.wage, m.toLong(), d.full) + share(d.ot, o.toLong(), 60)
             (now - before).also { before = now }
         }
     }

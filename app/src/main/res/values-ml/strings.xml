@@ -119,11 +119,8 @@
     <string name="no_sites">നടക്കുന്ന സൈറ്റുകൾ ഇല്ല</string>
     <string name="no_finished">കഴിഞ്ഞ സൈറ്റുകൾ ഇല്ല</string>
     <string name="labour">പണിക്കൂലി</string>
-    <string name="labour_so_far">ഇതുവരെയുള്ള പണിക്കൂലി</string>
-    <string name="worker_days">ആകെ പണിദിവസം</string>
     <string name="quotation">ക്വട്ടേഷൻ</string>
     <string name="labour_only">പണിക്കൂലി മാത്രം</string>
-    <string name="nobody_yet">ഇവിടെ ആരും ജോലി ചെയ്തിട്ടില്ല</string>
     <string name="finish_site">കഴിഞ്ഞു എന്ന് രേഖപ്പെടുത്തുക</string>
     <string name="open_again">വീണ്ടും തുറക്കുക</string>
     <string name="client">കസ്റ്റമർ</string>
@@ -146,6 +143,142 @@
     <string name="remove_name">%1$s ഒഴിവാക്കുക</string>
     <string name="work_new">പുതിയ പണി</string>
     <string name="work_repair">റിപ്പയർ</string>
+    <string name="more_tab">കൂടുതൽ</string>
+    <string name="tools">ടൂളുകൾ</string>
+    <string name="add_tool">ടൂൾ ചേർക്കുക</string>
+    <string name="no_tools">ഇവിടെ ടൂളുകൾ ഇല്ല. വെൽഡിംഗ് മെഷീൻ, ഗ്രൈൻഡർ, ഏണി എന്നിവ ചേർക്കുക…</string>
+    <string name="tools_gone">ഇപ്പോൾ ഇല്ലാത്തവ</string>
+    <string name="tool_forgotten">%1$s ഇപ്പോഴും %2$s-ൽ ആണ്. ആ പണി കഴിഞ്ഞു.</string>
+    <string name="tool_due">%1$s %2$s-ന് തിരികെ കൊടുക്കേണ്ടതാണ്</string>
+    <string name="open_it">തുറക്കുക</string>
+    <string name="move_it">മാറ്റുക</string>
+    <string name="move_tools">ടൂളുകൾ മാറ്റുക</string>
+    <string name="move_n">%1$d എണ്ണം മാറ്റുക</string>
+    <string name="which_tools">ഏതൊക്കെ ടൂളുകൾ?</string>
+    <string name="where_to">എങ്ങോട്ട്?</string>
+    <string name="move_note">ടൂൾ തിരികെ വരുന്ന ദിവസവും ആ സൈറ്റിന്റെ കണക്കിൽ വരും. നേരെ മറ്റൊരു സൈറ്റിലേക്ക് പോയാൽ ആ ദിവസം പുതിയ സൈറ്റിന്റേതാണ്.</string>
+    <string name="bring_tools">ടൂളുകൾ കൊണ്ടുവരിക</string>
+    <string name="own_tool">സ്വന്തം</string>
+    <string name="hired_in">വാടകയ്ക്ക് എടുത്തത്</string>
+    <string name="since">%1$s മുതൽ · %2$d ദിവസം</string>
+    <string name="per_day">ദിവസം %1$s</string>
+    <string name="now">ഇപ്പോൾ</string>
+    <string name="no_rent">വാടകയില്ല</string>
+    <string name="is_at">ഉള്ള സ്ഥലം</string>
+    <string name="we_pay">നമ്മൾ കൊടുക്കുന്നത് (ദിവസം)</string>
+    <string name="client_rent">കസ്റ്റമർക്കുള്ള വാടക (ദിവസം)</string>
+    <string name="return_by">തിരികെ കൊടുക്കേണ്ട തീയതി</string>
+    <string name="no_date">തീയതി ഇല്ല</string>
+    <string name="where_it_was">എവിടെയൊക്കെ ആയിരുന്നു</string>
+    <string name="tool_name">ടൂളിന്റെ പേര്</string>
+    <string name="tool_code">കോഡ്</string>
+    <string name="tool_code_hint">ഒരുപോലെയുള്ളവ തിരിച്ചറിയാൻ ടൂളിൽ എഴുതി വയ്ക്കുക</string>
+    <string name="rent_per_day">ദിവസ വാടക</string>
+    <string name="rent_hint">0 = വാടകയില്ല. സൈറ്റ് അനുസരിച്ച് മാറ്റാം.</string>
+    <string name="hired_from_hint">ഉദാ: ആരിൽ നിന്ന് എടുത്തു, ഫോൺ നമ്പർ</string>
+    <string name="still_have">ഇപ്പോഴും ഉണ്ടോ?</string>
+    <string name="no_longer">ഇല്ല</string>
+    <string name="first_day">ആദ്യ ദിവസം</string>
+    <string name="last_day">അവസാന ദിവസം</string>
+    <string name="rent_this_site">ഈ സൈറ്റിലെ ദിവസ വാടക</string>
+    <string name="zero_free">0 = വാടകയില്ല</string>
+    <string name="days_clash">ഇതിൽ ചില ദിവസങ്ങളിൽ ടൂൾ മറ്റൊരു സ്ഥലത്തായിരുന്നു</string>
+    <string name="never_there">ഇത് അവിടെ ഉണ്ടായിരുന്നില്ല</string>
+    <string name="never_there_sure">ഈ ദിവസങ്ങൾ സൈറ്റിൽ നിന്ന് ഒഴിവാക്കണോ?</string>
+    <string name="spent">ചെലവ്</string>
+    <string name="income">വരവ്</string>
+    <string name="profit_so_far">ഇതുവരെയുള്ള ലാഭം</string>
+    <string name="loss_so_far">ഇതുവരെയുള്ള നഷ്ടം</string>
+    <string name="no_price">ലാഭം കാണാൻ സമ്മതിച്ച തുക ചേർക്കുക, അല്ലെങ്കിൽ ബിൽ ഉണ്ടാക്കുക</string>
+    <string name="client_owes">കിട്ടാനുള്ളത് %1$s</string>
+    <string name="costs">ചെലവുകൾ</string>
+    <string name="materials">സാധനങ്ങൾ</string>
+    <string name="material">സാധനം</string>
+    <string name="transport">വണ്ടിക്കൂലി</string>
+    <string name="hire_cost">വാടകയ്ക്ക് എടുത്ത ടൂളുകൾ</string>
+    <string name="client_money">കസ്റ്റമറിൽ നിന്നുള്ള പണം</string>
+    <string name="client_total">കസ്റ്റമർ ആകെ തരേണ്ടത്</string>
+    <string name="received">കിട്ടിയത്</string>
+    <string name="balance_due">ബാക്കി കിട്ടാനുള്ളത്</string>
+    <string name="paid_too_much">കൂടുതൽ കിട്ടിയത്</string>
+    <string name="client_payment">കസ്റ്റമർ തന്ന പണം</string>
+    <string name="remove_payment">%1$s കിട്ടിയത് ഒഴിവാക്കണോ?</string>
+    <string name="materials_costs">സാധനങ്ങളും മറ്റ് ചെലവുകളും</string>
+    <string name="add_spend">സാധനം അല്ലെങ്കിൽ ചെലവ്</string>
+    <string name="on_the_bill">ബില്ലിൽ ചേർക്കും</string>
+    <string name="rent_on_bill">കസ്റ്റമറുടെ ബില്ലിൽ ടൂൾ വാടക</string>
+    <string name="rent_so_far">ചേർക്കും. ഇതുവരെ %1$s</string>
+    <string name="rent_off">ചേർക്കില്ല</string>
+    <string name="include">ചേർക്കുക</string>
+    <string name="leave_out">ചേർക്കേണ്ട</string>
+    <string name="agreed_price">സമ്മതിച്ച തുക (വേണമെങ്കിൽ)</string>
+    <string name="agreed_price_hint">GST കൂട്ടാതെ</string>
+    <string name="what">എന്ത്</string>
+    <string name="what_hint">ഉദാഹരണം: സ്ക്വയർ ട്യൂബ് 80×40</string>
+    <string name="quantity_optional">എത്ര (വേണമെങ്കിൽ)</string>
+    <string name="client_pays">കസ്റ്റമറുടെ ബില്ലിൽ ചേർക്കണോ?</string>
+    <string name="bill_photo">ബില്ലിന്റെ ഫോട്ടോ</string>
+    <string name="add_bill_photo">ബില്ലിന്റെ ഫോട്ടോ ചേർക്കുക</string>
+    <string name="other_photo">വേറെ ഫോട്ടോ</string>
+    <string name="make_bill">ബിൽ ഉണ്ടാക്കുക</string>
+    <string name="rent_line">ടൂൾ വാടക: %1$s</string>
+    <string name="papers">ക്വട്ടേഷനുകളും ബില്ലുകളും</string>
+    <string name="quotations">ക്വട്ടേഷനുകൾ</string>
+    <string name="bills">ബില്ലുകൾ</string>
+    <string name="bill">ബിൽ</string>
+    <string name="quote_no">ക്വട്ടേഷൻ %1$s</string>
+    <string name="bill_no">ബിൽ %1$s</string>
+    <string name="new_quote">പുതിയ ക്വട്ടേഷൻ</string>
+    <string name="no_quotes">ക്വട്ടേഷനുകൾ ഇല്ല</string>
+    <string name="no_bills">ബില്ലുകൾ ഇല്ല. സൈറ്റ് തുറന്ന് ബിൽ ഉണ്ടാക്കുക എന്നത് അമർത്തുക.</string>
+    <string name="agreed">സമ്മതിച്ചു</string>
+    <string name="price_missing">ഒരു വരിയിൽ വില ചേർത്തിട്ടില്ല. ചേർക്കാൻ അതിൽ തൊടുക.</string>
+    <string name="add_line">വരി ചേർക്കുക</string>
+    <string name="no_gst">GST ഇല്ല</string>
+    <string name="discount">കിഴിവ്</string>
+    <string name="subtotal">ആകെ (കിഴിവിന് മുമ്പ്)</string>
+    <string name="total">ആകെ തുക</string>
+    <string name="client_agreed">കസ്റ്റമർ സമ്മതിച്ചു: സൈറ്റ് ആക്കുക</string>
+    <string name="open_site">സൈറ്റ് തുറക്കുക</string>
+    <string name="how_it_looks">കസ്റ്റമർ കാണുന്നത്</string>
+    <string name="as_picture">ചിത്രം</string>
+    <string name="send_pdf">PDF അയയ്ക്കുക</string>
+    <string name="line">വരി</string>
+    <string name="what_work">എന്തിന്?</string>
+    <string name="unit">അളവ്</string>
+    <string name="unit_sqft">ചതുരശ്ര അടി</string>
+    <string name="unit_rft">റണ്ണിംഗ് അടി</string>
+    <string name="unit_kg">കിലോ</string>
+    <string name="unit_item">എണ്ണം</string>
+    <string name="unit_day">ദിവസം</string>
+    <string name="unit_lump">മൊത്തം തുക</string>
+    <string name="own_unit">വേറെ അളവ്</string>
+    <string name="quantity">എത്ര</string>
+    <string name="quantity_hint">സംഖ്യ, അല്ലെങ്കിൽ 12 x 6 പോലെ അളവ്</string>
+    <string name="rate">ഒന്നിന്റെ വില</string>
+    <string name="remove_line">ഈ വരി ഒഴിവാക്കുക</string>
+    <string name="for_whom">കസ്റ്റമർ</string>
+    <string name="pay_to_line">പണം അയയ്ക്കാൻ: %1$s</string>
+    <string name="papers_note">ക്വട്ടേഷനുകൾ: %1$d · ബില്ലുകൾ: %2$d</string>
+    <string name="gallery_note">തീർത്ത പണികളുടെ ഫോട്ടോകൾ: %1$d</string>
+    <string name="workers_note">ജോലി ചെയ്യുന്നവർ: %1$d</string>
+    <string name="settings_note">സ്ഥാപനം, ബാക്കപ്പ്, ഭാഷ, തീം</string>
+    <string name="defaults">ടൂളുകൾ, ക്വട്ടേഷൻ, ബിൽ</string>
+    <string name="defaults_note">മാർജിൻ, GSTIN, പണം അയയ്ക്കേണ്ട വിവരം, വേണ്ടാത്ത ഭാഗങ്ങൾ</string>
+    <string name="parts">ആപ്പിന്റെ ഭാഗങ്ങൾ</string>
+    <string name="use_tools">ടൂളുകളും വാടകയും</string>
+    <string name="use_papers">ക്വട്ടേഷനുകളും ബില്ലുകളും</string>
+    <string name="parts_note">ഓഫ് ചെയ്താൽ മറയ്ക്കുക മാത്രം ചെയ്യും. ഒന്നും ഡിലീറ്റ് ആകില്ല.</string>
+    <string name="margin">വാടകയ്ക്ക് എടുത്ത ടൂളുകളിലെ മാർജിൻ</string>
+    <string name="margin_percent">ശതമാനം</string>
+    <string name="margin_rupees">₹ ദിവസം</string>
+    <string name="margin_note">0 = നമ്മൾ കൊടുക്കുന്നത് മാത്രം കസ്റ്റമർ തരും. ഇനി മാറ്റുന്ന ടൂളുകൾക്ക് ബാധകം.</string>
+    <string name="on_papers">എല്ലാ ക്വട്ടേഷനിലും ബില്ലിലും</string>
+    <string name="address">വിലാസം</string>
+    <string name="pay_to">പണം അയയ്ക്കേണ്ട വിവരം</string>
+    <string name="pay_to_hint">UPI ID അല്ലെങ്കിൽ ബാങ്ക് വിവരം. ബില്ലിൽ മാത്രം.</string>
+    <string name="terms">നിബന്ധനകൾ</string>
+    <string name="terms_hint">ഉദാഹരണം: 50% അഡ്വാൻസ്. വില 15 ദിവസത്തേക്ക്.</string>
     <string name="work_gate">ഗേറ്റ്</string>
     <string name="work_grill">ഗ്രിൽ</string>
     <string name="work_car_porch">കാർ പോർച്ച്</string>
@@ -231,6 +364,9 @@
     <string name="crash_text">വിവരങ്ങൾ പകർത്തി ഞങ്ങൾക്ക് അയയ്ക്കാം. അതിൽ പേരുകളോ തുകകളോ ഇല്ല.</string>
     <string name="crash_copy">വിവരങ്ങൾ പകർത്തുക</string>
     <string-array name="tips">
+        <item>ടൂൾ വാടക|*പണിക്കൂലി മാത്രം* ഉള്ള പണികൾക്ക് സാധാരണ ഉണ്ടാകും. ഓരോ *സൈറ്റിലും* ഓൺ/ഓഫ് ചെയ്യാം.</item>
+        <item>ക്വട്ടേഷനിലെ അളവ്|*12 x 6* എന്ന് എഴുതിയാൽ 72 ചതുരശ്ര അടി ആപ്പ് കണക്കാക്കും</item>
+        <item>ക്വട്ടേഷനിൽ നിന്ന് ബില്ലിലേക്ക്|കസ്റ്റമർ സമ്മതിച്ചാൽ ഒറ്റ ടാപ്പിൽ *സൈറ്റ്* ആക്കാം. സൈറ്റിൽ നിന്ന് *ബിൽ ഉണ്ടാക്കുക*.</item>
         <item>ഏത് പണിക്കും|*സെറ്റിംഗ്സ് → ജോലികളും പണികളും* എന്നതിൽ ലിസ്റ്റ് മാറ്റാം</item>
         <item>എല്ലാവരെയും ഒരുമിച്ച്|*പേരുകളിൽ* തൊട്ട് *സ്ഥലം* തിരഞ്ഞെടുക്കുക. അല്ലെങ്കിൽ കഴിഞ്ഞ ദിവസം *പോലെ തന്നെ* എന്നത് ഉപയോഗിക്കുക.</item>
         <item>ഒരു ദിവസം രണ്ട് സൈറ്റ്|പേരിൽ തൊട്ട് *മറ്റൊരു സ്ഥലത്തും ജോലി ചെയ്തു* എന്നത് അമർത്തുക</item>
@@ -246,6 +382,12 @@
         <item>കണക്കുകൾ *ഈ ഫോണിൽ* മാത്രം, അതിനാൽ ബാക്കപ്പ് എടുക്കുക</item>
         <item>ബാക്കപ്പ് ഫയലിന് *പൂട്ടില്ല*: അത് കിട്ടുന്നവർക്ക് കൂലിവിവരങ്ങൾ വായിക്കാം</item>
         <item>അയയ്ക്കുന്ന ഫോട്ടോയിൽ ലൊക്കേഷനോ കസ്റ്റമറുടെ പേരോ ഇല്ല</item>
+    </string-array>
+    <string-array name="new_2">
+        <item>*ടൂളുകൾ*: ഓരോന്നും എവിടെ, ദിവസ വാടക. പണിക്കൂലി മാത്രമുള്ള പണികളുടെ ബില്ലിൽ, സൈറ്റ് അനുസരിച്ച് ഓൺ/ഓഫ്</item>
+        <item>*സൈറ്റുകൾ*: സാധനങ്ങൾ, കസ്റ്റമർ തന്ന പണം, ബാക്കി, ലാഭം</item>
+        <item>*ക്വട്ടേഷനുകളും ബില്ലുകളും* PDF അല്ലെങ്കിൽ ചിത്രമായി, വേണമെങ്കിൽ GST</item>
+        <item>ഗാലറിയും ജോലിക്കാരും ഇപ്പോൾ *കൂടുതൽ* എന്നതിൽ</item>
     </string-array>
     <string-array name="new_1">
         <item>ആദ്യ പതിപ്പ്: ജോലിക്കാർ, ആഴ്ച ശമ്പളം, സ്ലിപ്പ്, സൈറ്റുകൾ, ഗാലറി</item>

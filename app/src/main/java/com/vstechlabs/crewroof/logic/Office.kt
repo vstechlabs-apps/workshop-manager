@@ -1,0 +1,118 @@
+package com.vstechlabs.crewroof.logic
+
+/** How one site stands. All before GST, except what the client owes. */
+data class SiteSum(
+    val labour: Long, val materials: Long, val transport: Long, val other: Long, val hire: Long,
+    /** Tool rent and materials that go on the client's bill, whether it is written yet or not. */
+    val rent: Long, val billedSpends: Long,
+    /** What the job brings in; null while no price is agreed and no bill is written. */
+    val income: Long?, val clientTotal: Long?, val received: Long,
+) {
+    val spent get() = labour + materials + transport + other + hire
+    val profit get() = income?.let { it - spent }
+    val balance get() = clientTotal?.let { it - received }
+}
+
+/** The figures of a quotation or bill. */
+data class PaperSum(val lines: Long, val discount: Long, val taxable: Long, val halfTax: Long, val total: Long)
+
+/** Quotations, bills and the money of a site. */
+object Office {
+    fun amount(i: Item): Long = Pay.share(i.rate, i.quantity, 100).coerceAtMost(Rupee.MAX)
+
+    fun sum(p: Paper): PaperSum {
+        val lines = p.items.sumOf(::amount)
+        val off = p.discount.coerceIn(0, lines)
+        // CGST and SGST must be equal, so each half is rounded and not the whole.
+        val half = Pay.share(lines - off, p.gst.toLong(), 200)
+        return PaperSum(lines, off, lines - off, half, lines - off + 2 * half)
+    }
+
+    /** "12 x 6", "12×6×2" or "72.5" as hundredths. Null when it isn't a size, or is too large to be one. */
+    fun size(typed: String): Long? {
+        val parts = typed.lowercase().split('x', '×', '*').map { it.trim() }
+        if (parts.size > 4 || parts.any { !Regex("\\d{1,6}(\\.\\d{0,3})?").matches(it) }) return null
+        val n = parts.fold(java.math.BigDecimal.ONE) { a, p -> a * p.trimEnd('.').toBigDecimal() }.setScale(2, java.math.RoundingMode.HALF_UP)
+        return if (n > java.math.BigDecimal(9_999_999)) null else n.movePointRight(2).toLong()
+    }
+
+    fun quantity(hundredths: Long): String = java.math.BigDecimal.valueOf(hundredths, 2).stripTrailingZeros().toPlainString().let { t -> Rupee.group(t.substringBefore('.')) + if ('.' in t) "." + t.substringAfter('.') else "" }
+
+    // ---- quotations and bills
+
+    private fun next(s: Shop, k: PaperKind) = (s.papers.filter { it.kind == k }.maxOfOrNull { it.number } ?: 0) + 1
+
+    /** Adds a paper (id 0) with the next number, or changes one. */
+    fun save(s: Shop, p: Paper): Shop =
+        if (p.id == 0L) s.copy(papers = s.papers + p.copy(id = s.nextId, number = next(s, p.kind)), nextId = s.nextId + 1) else s.copy(papers = s.papers.map { if (it.id == p.id) p else it })
+
+    fun delete(s: Shop, id: Long) = s.copy(papers = s.papers.filter { it.id != id })
+
+    /** Puts a line in: at [at], or at the end when there is no such line. */
+    fun setItem(s: Shop, paper: Long, at: Int, i: Item): Shop = s.paper(paper)?.let { p -> save(s, p.copy(items = if (at in p.items.indices) p.items.mapIndexed { n, x -> if (n == at) i else x } else p.items + i)) } ?: s
+    fun removeItem(s: Shop, paper: Long, at: Int): Shop = s.paper(paper)?.let { p -> save(s, p.copy(items = p.items.filterIndexed { n, _ -> n != at })) } ?: s
+
+    /** The client agreed: the quotation becomes a site at its price. */
+    fun accept(s: Shop, paper: Long): Shop {
+        val p = s.paper(paper) ?: return s
+        if (p.kind != PaperKind.QUOTE || p.site != 0L) return s
+        val id = s.nextId
+        return save(Book.saveSite(s, Site(0, p.client, p.work, p.place, price = sum(p).taxable)), p.copy(site = id))
+    }
+
+    /** Lines typed before, newest first and each name once, so a price needn't be remembered. */
+    fun known(s: Shop, typed: String): List<Item> {
+        val t = typed.trim().lowercase()
+        return s.papers.sortedByDescending { it.id }.flatMap { it.items }.filter { it.rate > 0 && it.name.isNotEmpty() && t in it.name.lowercase() && it.name.lowercase() != t }.distinctBy { it.name.lowercase() }.take(5)
+    }
+
+    private fun quoteOf(s: Shop, site: Long) = s.papers.filter { it.kind == PaperKind.QUOTE && it.site == site }.maxByOrNull { it.id }
+
+    /** What the bill calls things, in the language of the app. */
+    class Words(val labour: String, val rent: (Tool) -> String, val work: String)
+
+    /**
+     * A bill for a site, ready to be looked over: the quotation's lines or the agreed price, else the days worked with the price left open;
+     * then tool rent if this site has it, and the materials the client pays.
+     */
+    fun bill(s: Shop, site: Long, today: Long, w: Words): Paper? {
+        val x = s.site(site) ?: return null
+        val quote = quoteOf(s, site)?.takeIf { sum(it).taxable == x.price }
+        val work = when {
+            quote != null -> quote.items
+            x.price > 0 -> listOf(Item(w.work, Units.LUMP, "", 100, x.price))
+            else -> {
+                val days = Math.round(Pay.labour(s, site).sumOf { it.dayCount } * 100)
+                if (days > 0) listOf(Item(w.labour, Units.DAY, quantity(days).replace(",", ""), days, 0)) else emptyList()
+            }
+        }
+        val rent = rents(s, x, today).map { (y, days) -> Item(w.rent(s.tool(y.tool)!!), Units.DAY, "$days", days * 100L, y.rent) }
+        val spends = s.spends.filter { it.site == site && it.billed }.sortedBy { it.date }.map { Item(listOf(it.name, it.quantity).filter { t -> t.isNotEmpty() }.joinToString(", "), Units.LUMP, "", 100, it.amount) }
+        return Paper(0, PaperKind.BILL, 0, x.client, x.place, x.work, today, work + rent + spends, quoteOf(s, site)?.gst ?: 0, quote?.discount ?: 0, "", site)
+    }
+
+    private fun rents(s: Shop, x: Site, today: Long): List<Pair<Stay, Int>> =
+        if (!x.rent) emptyList() else s.stays.filter { it.site == x.id && it.rent > 0 && s.tool(it.tool) != null }.map { it to Yard.days(s, it, today) }.filter { it.second > 0 }
+
+    // ---- a site's money
+
+    fun site(s: Shop, id: Long, today: Long): SiteSum {
+        val x = s.site(id) ?: return SiteSum(0, 0, 0, 0, 0, 0, 0, null, null, 0)
+        val spends = s.spends.filter { it.site == id }
+        fun of(k: SpendKind) = spends.filter { it.kind == k }.sumOf { it.amount }
+        val rent = rents(s, x, today).sumOf { (y, days) -> y.rent * days }
+        val billed = spends.filter { it.billed }.sumOf { it.amount }
+        val bills = s.papers.filter { it.kind == PaperKind.BILL && it.site == id }.map(::sum)
+        val income = if (bills.isNotEmpty()) bills.sumOf { it.taxable } else if (x.price > 0) x.price + rent + billed else null
+        val total = if (bills.isNotEmpty()) bills.sumOf { it.total } else income?.let { it + 2 * Pay.share(it, (quoteOf(s, id)?.gst ?: 0).toLong(), 200) }
+        return SiteSum(
+            Pay.labour(s, id).sumOf { it.cost }, of(SpendKind.MATERIAL), of(SpendKind.TRANSPORT), of(SpendKind.OTHER),
+            s.stays.filter { it.site == id }.sumOf { it.cost * Yard.days(s, it, today) }, rent, billed, income, total, s.receipts.filter { it.site == id }.sumOf { it.amount },
+        )
+    }
+
+    fun addSpend(s: Shop, x: Spend): Shop = if (x.id == 0L) s.copy(spends = s.spends + x.copy(id = s.nextId), nextId = s.nextId + 1) else s.copy(spends = s.spends.map { if (it.id == x.id) x else it })
+    fun removeSpend(s: Shop, id: Long) = s.copy(spends = s.spends.filter { it.id != id })
+    fun addReceipt(s: Shop, x: Receipt): Shop = s.copy(receipts = s.receipts + x.copy(id = s.nextId), nextId = s.nextId + 1)
+    fun removeReceipt(s: Shop, id: Long) = s.copy(receipts = s.receipts.filter { it.id != id })
+}

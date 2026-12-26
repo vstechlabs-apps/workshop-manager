@@ -9,7 +9,10 @@ import com.vstechlabs.crewroof.R
 object WhatsNew {
     class Release(val code: Int, val name: String, val lines: Int)
 
-    val HISTORY = listOf(Release(1, "0.1.0", R.array.new_1))
+    val HISTORY = listOf(
+        Release(2, "0.2.0", R.array.new_2),
+        Release(1, "0.1.0", R.array.new_1),
+    )
 
     /** What to show someone who last saw [seen] (0 = fresh install, so nothing is new to them). */
     fun since(seen: Int, history: List<Release> = HISTORY): List<Release> = if (seen == 0) emptyList() else history.filter { it.code > seen }

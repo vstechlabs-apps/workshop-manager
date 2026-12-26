@@ -93,6 +93,7 @@ fun SettingsScreen(app: App, shop: Shop, modifier: Modifier, onLanguage: (String
                 Text(stringResource(R.string.full_day_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
+            Column(Modifier.padding(top = 10.dp)) { CardRow(stringResource(R.string.defaults), stringResource(R.string.defaults_note), { nav.go("defaults/") }) { Line(Ic.NEXT, 20.dp, MaterialTheme.colorScheme.primary) } }
             SectionLabel(stringResource(R.string.records))
             val last = if (p.backup == 0L) stringResource(R.string.never_backed_up) else stringResource(R.string.last_backup, Instant.ofEpochMilli(p.backup).atZone(ZoneId.systemDefault()).toLocalDate().text(l, "d MMM yyyy"))
             CardRow(stringResource(if (busy) R.string.busy else R.string.backup), last, { if (!busy) launch { save.launch("crewroof-$today.zip") } })

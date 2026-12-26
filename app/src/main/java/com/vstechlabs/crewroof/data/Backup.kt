@@ -29,10 +29,10 @@ object Backup {
             ZipOutputStream(out.buffered()).use { z ->
                 z.putNextEntry(ZipEntry(DATA)); z.write(Codec.encode(shop).toByteArray()); z.closeEntry()
                 z.setLevel(0) // photos don't get smaller
-                for (p in shop.photos) {
-                    val f = Pictures.file(ctx, p.file)
+                for (name in shop.files) {
+                    val f = Pictures.file(ctx, name)
                     if (!f.exists()) continue
-                    z.putNextEntry(ZipEntry(PHOTOS + p.file)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
+                    z.putNextEntry(ZipEntry(PHOTOS + name)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
                 }
             }
             ctx.app.prefs.update { it.copy(backup = System.currentTimeMillis()) }
@@ -74,12 +74,13 @@ object Backup {
             staging(ctx).listFiles().orEmpty().forEach { it.copyTo(Pictures.file(ctx, it.name), overwrite = true) }
         } catch (_: IOException) { return@withContext false }
         val store = ctx.app.store
-        val old = store.shop.value.photos.map { it.file }
-        val here = shop.copy(photos = shop.photos.filter { Pictures.file(ctx, it.file).exists() })
+        val old = store.shop.value.files
+        fun there(name: String) = Pictures.file(ctx, name).exists()
+        val here = shop.copy(photos = shop.photos.filter { there(it.file) }, spends = shop.spends.map { if (it.file.isEmpty() || there(it.file)) it else it.copy(file = "") })
         store.update { here }
         store.settle()
         if (store.failed.value) return@withContext false
-        Pictures.delete(ctx, old - here.photos.map { it.file }.toSet())
+        Pictures.delete(ctx, old - here.files.toSet())
         staging(ctx).deleteRecursively()
         true
     }

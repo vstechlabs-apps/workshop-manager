@@ -16,6 +16,8 @@ data class Settings(
     val language: String = "",
     /** Language of the payslips, which the workers read; empty = as the app. */
     val slipLanguage: String = "ml",
+    /** Language of quotations and bills, which the clients read. */
+    val paperLanguage: String = "en",
     /** Shop name and phone number on shared photos. */
     val stamp: Boolean = true,
     /** When the last backup was made; 0 = never. */
@@ -29,7 +31,7 @@ class Prefs(context: Context) {
     private val flow = MutableStateFlow(Settings().let { d ->
         Settings(
             sp.getString("dark", d.dark)!!, sp.getString("theme", d.theme)!!, sp.getString("language", d.language)!!,
-            sp.getString("slipLanguage", d.slipLanguage)!!, sp.getBoolean("stamp", d.stamp), sp.getLong("backup", d.backup),
+            sp.getString("slipLanguage", d.slipLanguage)!!, sp.getString("paperLanguage", d.paperLanguage)!!, sp.getBoolean("stamp", d.stamp), sp.getLong("backup", d.backup),
         )
     })
     val settings: StateFlow<Settings> = flow
@@ -39,7 +41,7 @@ class Prefs(context: Context) {
         flow.value = s
         sp.edit {
             putString("dark", s.dark); putString("theme", s.theme); putString("language", s.language)
-            putString("slipLanguage", s.slipLanguage); putBoolean("stamp", s.stamp); putLong("backup", s.backup)
+            putString("slipLanguage", s.slipLanguage); putString("paperLanguage", s.paperLanguage); putBoolean("stamp", s.stamp); putLong("backup", s.backup)
         }
     }
 

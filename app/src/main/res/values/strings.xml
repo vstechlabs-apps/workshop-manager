@@ -119,11 +119,8 @@
     <string name="no_sites">No running sites</string>
     <string name="no_finished">No finished sites</string>
     <string name="labour">Labour</string>
-    <string name="labour_so_far">Labour cost so far</string>
-    <string name="worker_days">Worker-days</string>
     <string name="quotation">Quotation</string>
     <string name="labour_only">Labour only</string>
-    <string name="nobody_yet">Nobody has worked here yet</string>
     <string name="finish_site">Mark as finished</string>
     <string name="open_again">Open again</string>
     <string name="client">Client</string>
@@ -146,6 +143,142 @@
     <string name="remove_name">Remove %1$s</string>
     <string name="work_new">New work</string>
     <string name="work_repair">Repair</string>
+    <string name="more_tab">More</string>
+    <string name="tools">Tools</string>
+    <string name="add_tool">Add a tool</string>
+    <string name="no_tools">No tools here yet. Add welding machines, grinders, ladders…</string>
+    <string name="tools_gone">No longer in use</string>
+    <string name="tool_forgotten">%1$s is still at %2$s, which is finished</string>
+    <string name="tool_due">%1$s was to be returned by %2$s</string>
+    <string name="open_it">Open</string>
+    <string name="move_it">Move it</string>
+    <string name="move_tools">Move tools</string>
+    <string name="move_n">Move %1$d</string>
+    <string name="which_tools">Which tools?</string>
+    <string name="where_to">Where to?</string>
+    <string name="move_note">The day a tool comes back still counts for the site. If it goes on to another site, that day counts there.</string>
+    <string name="bring_tools">Bring tools here</string>
+    <string name="own_tool">Our own</string>
+    <string name="hired_in">Hired in</string>
+    <string name="since">Since %1$s · %2$d days</string>
+    <string name="per_day">%1$s a day</string>
+    <string name="now">now</string>
+    <string name="no_rent">No rent</string>
+    <string name="is_at">Is at</string>
+    <string name="we_pay">We pay per day</string>
+    <string name="client_rent">Rent for the client per day</string>
+    <string name="return_by">Return by</string>
+    <string name="no_date">No date</string>
+    <string name="where_it_was">Where it was</string>
+    <string name="tool_name">Name of the tool</string>
+    <string name="tool_code">Code</string>
+    <string name="tool_code_hint">Write it on the tool, to tell two alike apart</string>
+    <string name="rent_per_day">Rent per day</string>
+    <string name="rent_hint">0 = no rent. A site can have another rate.</string>
+    <string name="hired_from_hint">For example who it is from, and the number</string>
+    <string name="still_have">Still have it?</string>
+    <string name="no_longer">No longer</string>
+    <string name="first_day">First day</string>
+    <string name="last_day">Last day</string>
+    <string name="rent_this_site">Rent per day at this site</string>
+    <string name="zero_free">0 = free</string>
+    <string name="days_clash">The tool was somewhere else on some of these days</string>
+    <string name="never_there">It was never there</string>
+    <string name="never_there_sure">Remove these days from the site?</string>
+    <string name="spent">Spent</string>
+    <string name="income">Income</string>
+    <string name="profit_so_far">Profit so far</string>
+    <string name="loss_so_far">Loss so far</string>
+    <string name="no_price">Enter the agreed price, or make a bill, to see the profit</string>
+    <string name="client_owes">Client owes %1$s</string>
+    <string name="costs">Costs</string>
+    <string name="materials">Materials</string>
+    <string name="material">Material</string>
+    <string name="transport">Transport</string>
+    <string name="hire_cost">Tools hired in</string>
+    <string name="client_money">Money from the client</string>
+    <string name="client_total">Client pays in all</string>
+    <string name="received">Received</string>
+    <string name="balance_due">Balance due</string>
+    <string name="paid_too_much">Paid more than due</string>
+    <string name="client_payment">Client payment</string>
+    <string name="remove_payment">Remove the payment of %1$s?</string>
+    <string name="materials_costs">Materials and other costs</string>
+    <string name="add_spend">Material or cost</string>
+    <string name="on_the_bill">on the bill</string>
+    <string name="rent_on_bill">Tool rent on the client\'s bill</string>
+    <string name="rent_so_far">Included. So far %1$s</string>
+    <string name="rent_off">Left out</string>
+    <string name="include">Include</string>
+    <string name="leave_out">Leave out</string>
+    <string name="agreed_price">Agreed price (optional)</string>
+    <string name="agreed_price_hint">Without GST</string>
+    <string name="what">What</string>
+    <string name="what_hint">Example: Square tube 80×40</string>
+    <string name="quantity_optional">How much (optional)</string>
+    <string name="client_pays">Put it on the client\'s bill?</string>
+    <string name="bill_photo">Photo of the bill</string>
+    <string name="add_bill_photo">Add a photo of the bill</string>
+    <string name="other_photo">Other photo</string>
+    <string name="make_bill">Make a bill</string>
+    <string name="rent_line">Tool rent: %1$s</string>
+    <string name="papers">Quotations and bills</string>
+    <string name="quotations">Quotations</string>
+    <string name="bills">Bills</string>
+    <string name="bill">Bill</string>
+    <string name="quote_no">Quotation %1$s</string>
+    <string name="bill_no">Bill %1$s</string>
+    <string name="new_quote">New quotation</string>
+    <string name="no_quotes">No quotations yet</string>
+    <string name="no_bills">No bills yet. Open a site and choose Make a bill.</string>
+    <string name="agreed">Agreed</string>
+    <string name="price_missing">A line has no price yet. Tap it to enter one.</string>
+    <string name="add_line">Add a line</string>
+    <string name="no_gst">No GST</string>
+    <string name="discount">Discount</string>
+    <string name="subtotal">Subtotal</string>
+    <string name="total">Total</string>
+    <string name="client_agreed">Client agreed: make it a site</string>
+    <string name="open_site">Open the site</string>
+    <string name="how_it_looks">How the client sees it</string>
+    <string name="as_picture">Picture</string>
+    <string name="send_pdf">Send PDF</string>
+    <string name="line">Line</string>
+    <string name="what_work">What is it for?</string>
+    <string name="unit">Unit</string>
+    <string name="unit_sqft">sq ft</string>
+    <string name="unit_rft">running ft</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_item">item</string>
+    <string name="unit_day">day</string>
+    <string name="unit_lump">lump sum</string>
+    <string name="own_unit">Another unit</string>
+    <string name="quantity">How much</string>
+    <string name="quantity_hint">A number, or a size such as 12 x 6</string>
+    <string name="rate">Price for one</string>
+    <string name="remove_line">Remove this line</string>
+    <string name="for_whom">For</string>
+    <string name="pay_to_line">Pay to: %1$s</string>
+    <string name="papers_note">Quotations: %1$d · Bills: %2$d</string>
+    <string name="gallery_note">Photos of finished work: %1$d</string>
+    <string name="workers_note">Working here: %1$d</string>
+    <string name="settings_note">Business, backup, language, theme</string>
+    <string name="defaults">Tools, quotations and bills</string>
+    <string name="defaults_note">Margin, GSTIN, payment details, parts you don\'t need</string>
+    <string name="parts">Parts of the app</string>
+    <string name="use_tools">Tools and rent</string>
+    <string name="use_papers">Quotations and bills</string>
+    <string name="parts_note">Switching a part off hides it. Nothing is deleted.</string>
+    <string name="margin">Margin on hired-in tools</string>
+    <string name="margin_percent">Percent</string>
+    <string name="margin_rupees">₹ per day</string>
+    <string name="margin_note">0 = the client pays what we pay. Counts for tools moved from now on.</string>
+    <string name="on_papers">On every quotation and bill</string>
+    <string name="address">Address</string>
+    <string name="pay_to">Payment details</string>
+    <string name="pay_to_hint">UPI ID or bank details. Only on bills.</string>
+    <string name="terms">Terms</string>
+    <string name="terms_hint">Example: 50% advance. Price valid for 15 days.</string>
     <string name="work_gate">Gate</string>
     <string name="work_grill">Grill</string>
     <string name="work_car_porch">Car porch</string>
@@ -231,6 +364,9 @@
     <string name="crash_text">You can copy the details and send them to us. They hold no names and no amounts.</string>
     <string name="crash_copy">Copy details</string>
     <string-array name="tips">
+        <item>Tool rent|Usual for *labour-only* jobs. Switch it on or off on each *site*.</item>
+        <item>Sizes in a quotation|Type *12 x 6* and the app works out 72 sq ft</item>
+        <item>From quotation to bill|When the client agrees, one tap makes the *site*. On the site, *Make a bill*.</item>
         <item>Any trade|Change jobs and kinds of work in *Settings → Jobs and kinds of work*</item>
         <item>Whole crew at once|Tap the *names*, then the *place*. Or use *Same as* the last work day.</item>
         <item>Two sites in one day|Tap the name, then *Also worked at another place*</item>
@@ -246,6 +382,12 @@
         <item>Records stay on *this phone*, so make backups</item>
         <item>A backup file is *not locked*: whoever has it can read the wages</item>
         <item>Shared photos carry no location and no client name</item>
+    </string-array>
+    <string-array name="new_2">
+        <item>*Tools*: where each one is, with rent per day. On the bill of labour-only jobs, on or off for each site</item>
+        <item>*Sites*: materials, client payments, balance and profit</item>
+        <item>*Quotations and bills* as PDF or picture, with GST if needed</item>
+        <item>Gallery and Workers are now under *More*</item>
     </string-array>
     <string-array name="new_1">
         <item>First version: crew, weekly pay, payslips, sites and gallery</item>

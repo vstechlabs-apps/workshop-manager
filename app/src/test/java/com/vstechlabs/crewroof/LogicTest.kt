@@ -164,6 +164,104 @@ class BookTest {
     }
 }
 
+class YardTest {
+    private val s = BASE.copy(tools = listOf(Tool(20, "Welding machine", "W-01", rent = 300_00), Tool(21, "Scaffolding", hired = true, cost = 400_00)), nextId = 30)
+    private fun charged(x: Shop, tool: Long, until: Long) = x.stays.filter { it.tool == tool }.flatMap { y -> (y.from until y.from + Yard.days(x, y, until)).map { it to y.site } }
+
+    @Test fun daysCountFirstAndLast() {
+        var x = Yard.move(s, listOf(20), 3, day(1)); assertEquals(3L, Yard.place(x, 20)); assertEquals(12, Yard.days(x, x.stays[0], day(12)))
+        x = Yard.move(x, listOf(20), Shop.WORKSHOP, day(6)); assertEquals("Monday to Saturday is six days", 6, Yard.days(x, x.stays[0], day(30))); assertEquals(0L, Yard.place(x, 20)); assertEquals(1, Yard.here(x, 0).count { it.id == 20L })
+        val y = Yard.move(x, listOf(20), 4, day(6)); assertEquals("the day it goes on counts for the new site", 5, Yard.days(y, y.stays[0], day(30))); assertEquals(day(6), y.stays[1].from)
+        assertEquals("fetched and brought back on one day", 1, Yard.move(x, listOf(20), 3, day(7)).stays.size)
+        assertEquals("sent to the wrong site and corrected", listOf(4L), Yard.move(Yard.move(s, listOf(20), 3, day(1)), listOf(20), 4, day(1)).stays.map { it.site })
+        assertEquals(x, Yard.move(x, listOf(20, 99), 0, day(8)))
+    }
+
+    @Test fun noRentAfterTheSiteIsFinished() {
+        var x = Yard.move(s, listOf(20), 3, day(1)); x = Book.finish(x, 3, true, day(10)); assertEquals(10, Yard.days(x, x.stays[0], day(25))); assertEquals(listOf(20L), Yard.forgotten(x).map { it.id })
+        x = Book.finish(x, 3, false, day(26)); assertEquals(25, Yard.days(x, x.stays[0], day(25))); assertTrue(Yard.forgotten(x).isEmpty()); assertEquals(x, Book.finish(x, 99, true, 1))
+    }
+
+    @Test fun hiredInWithMargin() {
+        assertEquals("no margin unless the owner sets one", 400_00L, Yard.rent(s, s.tools[1])); assertEquals(440_00L, Yard.rent(s.copy(margin = 10), s.tools[1])); assertEquals(450_00L, Yard.rent(s.copy(marginPercent = false, margin = 50_00), s.tools[1])); assertEquals(300_00L, Yard.rent(s.copy(margin = 10), s.tools[0]))
+        val x = Yard.move(s.copy(margin = 10), listOf(21), 3, day(1)); assertEquals(440_00L to 400_00L, x.stays[0].let { it.rent to it.cost })
+        val due = s.copy(tools = listOf(s.tools[1].copy(back = day(5)))); assertTrue(Yard.dueBack(due, day(4)).isEmpty()); assertEquals(1, Yard.dueBack(due, day(5)).size)
+    }
+
+    @Test fun aNewRateLeavesCountedDaysAlone() {
+        val x = Yard.move(s, listOf(20), 3, day(1)); val up = s.tools[0].copy(rent = 350_00)
+        val y = Yard.saveTool(x, up, day(5)); assertEquals(listOf(4 to 300_00L, 6 to 350_00L), y.stays.map { Yard.days(y, it, day(10)) to it.rent })
+        assertEquals("on the first day the stay itself changes", listOf(350_00L), Yard.saveTool(x, up, day(1)).stays.map { it.rent })
+        val free = Yard.saveStay(x, x.stays[0].copy(rent = 0)); assertEquals("a site's own rate stays", listOf(0L), Yard.saveTool(free, up, day(5)).stays.map { it.rent })
+        assertEquals(1, Yard.saveTool(x, s.tools[0].copy(name = "W"), day(5)).stays.size); assertEquals("sold", 0L, Yard.place(Yard.saveTool(x, s.tools[0].copy(active = false), day(5)), 20))
+        assertEquals(x, Yard.saveStay(x, x.stays[0].copy(to = day(1) - 1))); assertEquals(x, Yard.saveTool(x, up.copy(id = 77), 0)); assertTrue(Yard.removeStay(x, x.stays[0].id).stays.isEmpty())
+        assertEquals(x, Yard.delete(x, 20)); assertEquals(1, Yard.delete(s, 20).tools.size)
+    }
+
+    @Test fun codes() { assertEquals("W-02", Yard.code(s, "welder")); assertEquals("G-01", Yard.code(s, " grinder")); assertEquals("T-01", Yard.code(s, "ഗ്രൈൻഡർ")); assertEquals("T-01", Yard.code(s, "")) }
+
+    /** Whatever is moved, on whatever day: no day of a tool is ever charged to two clients or twice, and it is always in one place. */
+    @Test fun noDayIsChargedTwice() {
+        val r = Random(11)
+        repeat(500) {
+            var x = s
+            repeat(12) {
+                val d = day(1) + r.nextInt(20)
+                x = when (r.nextInt(6)) { 0 -> Yard.saveTool(x, x.tools[0].copy(rent = r.nextInt(9) * 100L), d); else -> Yard.move(x, listOf(20), listOf(0L, 3L, 4L)[r.nextInt(3)], d) }
+                val c = charged(x, 20, day(25)).map { it.first }; assertEquals("${x.stays}", c.size, c.toSet().size); assertTrue(x.stays.count { it.tool == 20L && it.to == 0L } <= 1); assertTrue(x.stays.all { it.to == 0L || it.to >= it.from })
+            }
+        }
+    }
+}
+
+class OfficeTest {
+    private val gate = Item("Sliding gate, MS 80×40", Units.SQFT, "12 x 6", 7200, 650_00)
+    /** The quotation in the mock-up. */
+    private val quote = Paper(0, PaperKind.QUOTE, 0, "Mary", "Edappally", Work.GATE, day(20), listOf(gate, Item("Window grill", Units.SQFT, "48", 4800, 320_00), Item("Railing", Units.RFT, "22", 2200, 1100_00), Item("Motor", Units.ITEM, "1", 100, 4500_00), Item("Transport", Units.LUMP, "", 100, 1500_00)))
+    private val words = Office.Words("Labour", { "Rent " + it.code }, "Car porch")
+
+    @Test fun quotationOfTheMockup() {
+        assertEquals(PaperSum(92360_00, 0, 92360_00, 0, 92360_00), Office.sum(quote)); assertEquals(46800_00L, Office.amount(gate))
+        assertEquals(PaperSum(92360_00, 2360_00, 90000_00, 8100_00, 106200_00), Office.sum(quote.copy(gst = 18, discount = 2360_00)))
+        assertEquals("never below nothing", 0L, Office.sum(quote.copy(discount = Rupee.MAX, gst = 18)).total)
+        assertEquals("halves are equal", 3L, Office.sum(Paper(0, PaperKind.BILL, 0, "", "", "", 0, listOf(Item("", Units.LUMP, "", 100, 33)), gst = 18)).halfTax)
+    }
+
+    @Test fun sizes() {
+        for ((t, n) in listOf("12 x 6" to 7200L, "12×6×2" to 14400L, "72.5" to 7250L, "2.5*4" to 1000L, "7." to 700L, "0.333x3" to 100L)) assertEquals(t, n, Office.size(t))
+        for (bad in listOf("", "x", "12x", "a", "-4", "1x1x1x1x1", "999999x999999")) assertNull(bad, Office.size(bad))
+        assertEquals("1,200.5", Office.quantity(120050)); assertEquals("72", Office.quantity(7200)); assertEquals("0.25", Office.quantity(25))
+    }
+
+    @Test fun fromQuotationToBill() {
+        var s = Office.save(BASE, quote); s = Office.save(s, quote.copy(client = "B")); assertEquals(listOf(1L, 2L), s.papers.map { it.number })
+        val id = s.papers[0].id; s = Office.setItem(s, id, 9, gate.copy(name = "Lock", rate = 100_00)); assertEquals(6, s.paper(id)!!.items.size); s = Office.setItem(s, id, 5, gate.copy(name = "Bolt")); assertEquals("Bolt", s.paper(id)!!.items[5].name); s = Office.removeItem(s, id, 5); assertEquals(quote.items, s.paper(id)!!.items)
+        s = Office.save(s, s.paper(id)!!.copy(gst = 18)); s = Office.accept(s, id); val site = s.sites.last(); assertEquals(site.id, s.paper(id)!!.site); assertEquals(92360_00L, site.price); assertFalse("no rent on a quotation", site.rent); assertEquals("only once", s, Office.accept(s, id)); assertEquals(s, Office.accept(s, 999))
+        s = Office.addSpend(s, Spend(0, site.id, SpendKind.MATERIAL, day(21), "Square tube", "14 lengths", 42800_00, false)); s = Office.addSpend(s, Spend(0, site.id, SpendKind.TRANSPORT, day(21), "Lorry", "", 1500_00, true)); s = Book.assign(s, listOf(1), day(21), site.id, NOW)
+        s = Office.addReceipt(s, Receipt(0, site.id, day(20), 50000_00))
+        val before = Office.site(s, site.id, day(26)); assertEquals(1000_00L + 42800_00 + 1500_00, before.spent); assertEquals(93860_00L, before.income); assertEquals(93860_00L - before.spent, before.profit); assertEquals(93860_00L * 118 / 100 - 50000_00, before.balance)
+        val bill = Office.bill(s, site.id, day(26), words)!!; assertEquals(quote.items.size + 1, bill.items.size); assertEquals(18, bill.gst); assertEquals("Lorry", bill.items.last().name)
+        s = Office.save(s, bill); assertEquals("bills have their own numbers", 1L, s.papers.last().number); assertEquals("the bill changes nothing", before, Office.site(s, site.id, day(26)))
+        s = Book.saveSite(s, s.site(site.id)!!.copy(price = 95000_00)); assertEquals("a new price replaces the quotation's lines", listOf(95000_00L, 1500_00L), Office.bill(s, site.id, day(26), words)!!.items.map(Office::amount))
+        assertFalse(Book.canDeleteSite(s, site.id)); assertEquals(listOf("Sliding gate, MS 80×40"), Office.known(s, "slid").map { it.name }); assertTrue(Office.known(s, "MOTOR").isEmpty()); assertEquals(2, Office.delete(s, id).papers.size)
+        s = Office.removeSpend(s, s.spends[0].id); s = Office.removeReceipt(s, s.receipts[0].id); assertEquals(1 to 0, s.spends.size to s.receipts.size); s = Office.addSpend(s, s.spends[0].copy(amount = 5)); assertEquals(5L, s.spends.single().amount)
+    }
+
+    /** Vishnu's rule: rent is for labour-only jobs, and each site can include it or not. */
+    @Test fun rentOnlyWhereItIsWanted() {
+        val base = BASE.copy(tools = listOf(Tool(20, "Welder", "W-01", rent = 300_00), Tool(21, "Ladder", "L-01", hired = true, cost = 100_00)), sites = listOf(Site(3, "Thomas", Work.CAR_PORCH), Site(4, "Joseph", Work.GATE, labourOnly = true)))
+        assertEquals(listOf(false, true), base.sites.map { it.rent })
+        for (id in listOf(3L, 4L)) {
+            var s = Yard.move(base, listOf(20, 21), id, day(21)); s = Book.setDay(s, Book.newDay(s, 1, day(21), listOf(Part(id, 240)))!!, NOW)
+            val b = Office.bill(s, id, day(24), words)!!
+            assertEquals(if (id == 4L) listOf("Labour", "Rent W-01", "Rent L-01") else listOf("Labour"), b.items.map { it.name }); assertEquals("the owner fills in his price", 0L, b.items[0].rate); assertEquals(50L, b.items[0].quantity)
+            val sum = Office.site(s, id, day(24)); assertEquals(if (id == 4L) 1600_00L else 0L, sum.rent); assertEquals("hire is our cost either way", 400_00L, sum.hire); assertNull("no price yet", sum.profit)
+            val flipped = Book.saveSite(s, s.site(id)!!.let { it.copy(rent = !it.rent) }); assertEquals(if (id == 4L) 0L else 1600_00L, Office.site(flipped, id, day(24)).rent)
+        }
+        assertNull(Office.bill(base, 99, 0, words)); assertEquals(0L, Office.site(base, 99, 0).spent); assertTrue(Office.bill(base, 3, 0, words)!!.items.isEmpty())
+    }
+}
+
 class ListsTest {
     @Test fun theTradeFillsTheListsOnce() {
         val s = Book.setTrade(Shop(), Trade.WELDING); assertEquals(Trade.WELDING.works, s.works); assertEquals(Trade.WELDING.roles, s.roles)
@@ -228,6 +326,11 @@ class CodecTest {
         .let { Book.assign(it, listOf(1, 2), 20000, 3, 1) }.let { Book.assign(it, listOf(1), 20000, null, 2) }
         .let { Book.setDay(it, Book.newDay(it, 2, 20001, listOf(Part(3, 240, 30), Part(0, 300)))!!, 3) }
         .let { Book.addMoney(it, 1, MoneyKind.CUT, 20000, 20005, 7, "x") }
+        .copy(
+            tools = listOf(Tool(50, "W", "W-01", true, 1, 2, 3, "n", false)), stays = listOf(Stay(51, 50, 3, 1, 2, 3, 4)), spends = listOf(Spend(52, 3, SpendKind.OTHER, 1, "a", "b", 2, true, "b-2.jpg"), Spend(53, 3, SpendKind.MATERIAL, 1, "", "", 0, false)), receipts = listOf(Receipt(54, 3, 1, 2, "x")),
+            papers = listOf(Paper(55, PaperKind.QUOTE, 1, "c", "p", Work.GATE, 5, listOf(Item("i\t", Units.KG, "1x2", 200, 9), Item("j", "own unit", "", 100, 9)), 18, 4, "note", 3), Paper(56, PaperKind.BILL, 1, "", "", "", 0)),
+            useTools = false, usePapers = false, marginPercent = false, margin = 5, address = "x\ny", gstin = "g", payTo = "u", terms = "t",
+        )
 
     @Test fun roundTrip() { assertEquals(full, Codec.decode(Codec.encode(full))); assertEquals(Shop(), Codec.decode(Codec.encode(Shop()))) }
 
@@ -236,6 +339,12 @@ class CodecTest {
         val t = Codec.encode(full)
         for (i in 0 until t.length - 1) assertNull("cut at $i", Codec.decode(t.take(i)))
         for (bad in listOf("", "hello", "CREWROOF\t2\n", t.replace("a-1.jpg", "../x.jpg"), t.replace("\nG\t", "\nZ\t"), t.replace("MONDAY\t540", "MONDAY\t0"))) assertNull(bad.take(30), Codec.decode(bad))
+    }
+
+    /** Exactly as 0.1.0 wrote it. Such files and backups must open for ever. */
+    @Test fun recordsOf010() {
+        val old = "CREWROOF\t1\nS\tShop\t000\tSATURDAY\t480\t9\tWELDING\t@WELDER\\n@HELPER\t@GATE\nW\t1\tA\t@WELDER\t100000\t13000\t1\nP\t2\tT\t@GATE\tAluva\t\t0\t0\nP\t3\tJ\t@GATE\t\t\t1\t1\nD\t1\t20000\t100000\t13000\t480\t2:480:0\nM\t4\t1\tADVANCE\t20000\t20000\t500\t\nG\ta-1.jpg\t@GATE\tx\t5\nC\t1\t1\t20000\tDAY\ta\tb\nE\t8\n"
+        val s = Codec.decode(old)!!; assertEquals(listOf(false, true), s.sites.map { it.rent }); assertTrue(s.useTools && s.usePapers); assertEquals(1000_00L, Pay.of(s.days.single())); assertEquals(s, Codec.decode(Codec.encode(s)))
     }
 
     @Test fun years() {

@@ -77,9 +77,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** The five main screens. */
+/** The main screens. The gallery has a place in the bar only when the tools are switched off; otherwise it is under More. */
 enum class Tab(val label: Int, val icon: String) {
-    TODAY(R.string.today, Ic.TODAY), PAY(R.string.pay, Ic.CASH), SITES(R.string.sites, Ic.SITE), GALLERY(R.string.gallery, Ic.PHOTOS), WORKERS(R.string.workers, Ic.PEOPLE)
+    TODAY(R.string.today, Ic.TODAY), PAY(R.string.pay, Ic.CASH), SITES(R.string.sites, Ic.SITE), TOOLS(R.string.tools, Ic.TOOL), GALLERY(R.string.gallery, Ic.PHOTOS), MORE(R.string.more_tab, Ic.MORE)
 }
 
 /**
@@ -102,6 +102,18 @@ class Nav(private val stack: MutableState<ArrayList<String>>, private val forget
     fun editWorker(id: Long = 0) = go("editworker/$id")
     fun site(id: Long) = go("site/$id")
     fun editSite(id: Long = 0) = go("editsite/$id")
+    /** Leaves this screen for another one, so that Back doesn't return to it. */
+    fun swap(screen: String) { back(); go(screen) }
+    fun tool(id: Long) = go("tool/$id")
+    fun editTool(id: Long = 0) = go("edittool/$id")
+    /** [tool] 0 = to be chosen; [site] -1 = to be chosen. */
+    fun move(tool: Long, site: Long) = go("move/$tool/$site")
+    fun stay(id: Long) = go("stay/$id")
+    fun spend(site: Long, id: Long = 0) = go("spend/$site/$id")
+    fun receipt(site: Long) = go("receipt/$site")
+    fun paper(id: Long) = go("paper/$id")
+    fun editPaper(id: Long = 0) = go("editpaper/$id")
+    fun item(paper: Long, at: Int) = go("item/$paper/$at")
     fun settings() = go("settings/")
     fun shop() = go("shop/")
     fun lists() = go("lists/")
@@ -124,7 +136,7 @@ private fun Root(app: App, onLanguage: (String) -> Unit) {
     Scaffold(
         bottomBar = {
             if ('/' !in nav.at) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                Tab.entries.forEach { t ->
+                Tab.entries.filter { it != if (shop.useTools) Tab.GALLERY else Tab.TOOLS }.forEach { t ->
                     val on = nav.at == t.name
                     NavigationBarItem(
                         on, { nav.tab(t) }, { Line(t.icon, 24.dp, if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -143,14 +155,28 @@ private fun Root(app: App, onLanguage: (String) -> Unit) {
                     Tab.TODAY.name -> TodayScreen(app, shop, if (date == 0L) today else day(date), today, m, { date = if (it == today) 0L else it.toEpochDay() }, nav)
                     Tab.PAY.name -> PayScreen(app, shop, week, today, m, { weekEnd = if (today.toEpochDay() in it.dates) 0L else it.dates.last }, nav)
                     Tab.SITES.name -> SitesScreen(shop, m, nav)
-                    Tab.GALLERY.name -> GalleryScreen(app, shop, m)
-                    Tab.WORKERS.name -> WorkersScreen(shop, m, nav)
+                    Tab.GALLERY.name -> GalleryScreen(app, shop, m, null)
+                    Tab.TOOLS.name -> ToolsScreen(shop, today, m, nav)
+                    Tab.MORE.name -> MoreScreen(shop, m, nav)
+                    "gallery" -> GalleryScreen(app, shop, m, nav::back)
+                    "workers" -> WorkersScreen(shop, m, nav)
+                    "tool" -> ToolScreen(app, shop, id(1), today, m, nav)
+                    "edittool" -> ToolForm(app, shop, id(1), today, m, nav)
+                    "move" -> MoveScreen(app, shop, id(1), id(2), today, m, nav)
+                    "stay" -> StayScreen(app, shop, id(1), today, m, nav)
+                    "spend" -> SpendForm(app, shop, id(1), id(2), today, m, nav)
+                    "receipt" -> ReceiptForm(app, shop, id(1), today, m, nav)
+                    "papers" -> PapersScreen(shop, m, nav)
+                    "paper" -> PaperScreen(app, shop, id(1), today, m, nav)
+                    "editpaper" -> PaperForm(app, shop, id(1), today, m, nav)
+                    "item" -> ItemForm(app, shop, id(1), p[2].toInt(), m, nav)
+                    "defaults" -> DefaultsScreen(app, shop, m, nav)
                     "day" -> DayScreen(app, shop, id(1), id(2), m, nav)
                     "slip" -> SlipScreen(app, shop, id(1), Week.of(day(id(2)), shop.payDay), today, m, nav)
                     "money" -> MoneyScreen(app, shop, MoneyKind.valueOf(p[1]), id(2), id(3), today, m, nav)
                     "worker" -> WorkerScreen(shop, id(1), today, m, nav)
                     "editworker" -> WorkerForm(app, shop, id(1), today, m, nav)
-                    "site" -> SiteScreen(app, shop, id(1), m, nav)
+                    "site" -> SiteScreen(app, shop, id(1), today, m, nav)
                     "editsite" -> SiteForm(app, shop, id(1), m, nav)
                     "shop" -> ShopForm(app, shop, m, nav)
                     "lists" -> ListsScreen(app, shop, m, nav)

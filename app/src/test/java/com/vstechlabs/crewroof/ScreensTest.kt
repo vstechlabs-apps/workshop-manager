@@ -32,6 +32,8 @@ import com.vstechlabs.crewroof.data.Prefs
 import com.vstechlabs.crewroof.data.Store
 import com.vstechlabs.crewroof.logic.*
 import com.vstechlabs.crewroof.ui.MainActivity
+import com.vstechlabs.crewroof.ui.PaperText
+import com.vstechlabs.crewroof.ui.SheetPaint
 import com.vstechlabs.crewroof.ui.SlipPaint
 import com.vstechlabs.crewroof.ui.SlipText
 import com.vstechlabs.crewroof.ui.WhatsNew
@@ -71,6 +73,10 @@ private object Sample {
         }
         s = Book.setDay(s, s.day(2, t)!!.let { it.copy(parts = listOf(Part(6, 480, 120))) }, 2); s = Book.assign(s, listOf(4), t, null, 3)
         s = Book.addMoney(s, 1, MoneyKind.ADVANCE, t, t, 1000_00, "Diesel"); s = Book.addMoney(s, 4, MoneyKind.ADVANCE, t, t, 12000_00, ""); s = Book.addMoney(s, 3, MoneyKind.BONUS, t, t, 200_00, "")
+        val w = Tool(0, "Welding machine", "W-01", rent = 300_00); s = Yard.saveTool(s, w, t); s = Yard.saveTool(s, w.copy(name = "Grinder", code = "G-01", rent = 100_00), t); s = Yard.saveTool(s, Tool(0, "Scaffolding", hired = true, cost = 400_00, back = t - 1), t)
+        val ids = s.tools.map { it.id }; s = Yard.move(s, ids.take(1), 6, t - 11); s = Yard.move(s, ids.drop(1), 7, t - 4)
+        s = Book.saveSite(s, s.site(6)!!.copy(price = 185000_00)); s = Office.addSpend(s, Spend(0, 6, SpendKind.MATERIAL, t - 3, "Square tube 80×40", "14 lengths", 42800_00, false)); s = Office.addSpend(s, Spend(0, 7, SpendKind.TRANSPORT, t - 2, "Lorry", "", 1500_00, true)); s = Office.addReceipt(s, Receipt(0, 6, t - 9, 60000_00, "Advance"))
+        s = Office.save(s, Paper(0, PaperKind.QUOTE, 0, "Mary", "Edappally", Work.GATE, t, listOf(Item("Sliding gate, MS 80×40", Units.SQFT, "12 x 6", 7200, 650_00), Item("Window grill, ring design", Units.SQFT, "48", 4800, 320_00), Item("Staircase railing, SS", Units.RFT, "22", 2200, 1100_00), Item("Transport", Units.LUMP, "", 100, 1500_00)), gst = 18))
         return Book.payAll(s, listOf(1, 2), Week.of(today, s.payDay).before(), t)
     }
 }
@@ -159,24 +165,77 @@ class ScreensTest {
     }
 
     @Test fun workersAndSites() {
-        fill(Sample.shop()); start(); tap("Workers"); paint("10-workers"); tap("Rajesh"); see("Not paid out yet"); icon("Earlier"); icon("Later"); paint("11-worker"); icon("Edit"); type("Wage per day", "1200"); see("Use the new rate"); tap("This whole week"); tap("Save")
+        fill(Sample.shop()); start(); tap("More"); paint("24-more"); tap("Workers"); paint("10-workers"); tap("Rajesh"); see("Not paid out yet"); icon("Earlier"); icon("Later"); paint("11-worker"); icon("Edit"); type("Wage per day", "1200"); see("Use the new rate"); tap("This whole week"); tap("Save")
         assertEquals(1200_00L, shop.day(3, Sample.t)!!.wage); assertEquals(1000_00L, shop.day(3, Sample.t - 12)!!.wage); icon("Edit"); tap("Left"); tap("Save"); icon("Back"); see("Left")
         icon("Add a worker"); type("Name", "Extra"); type("Wage per day", "1"); tap("Save"); tap("Extra"); icon("Edit"); tap("Delete"); tapLast("Delete"); gone("Extra")
-        tap("Sites"); paint("12-sites"); tap("Thomas · Car porch"); see("Labour cost so far"); paint("13-site"); tap("Mark as finished"); see("Open again"); tap("Open again"); icon("Edit"); type("Note (optional)", "Second floor"); tap("Save"); see("Second floor"); icon("Back"); tap("Finished"); tap("Varghese · Shed"); icon("Edit"); tap("Delete"); tapLast("Delete"); assertEquals(2, shop.sites.size)
+        icon("Back"); tap("Sites"); paint("12-sites"); tap("Thomas · Car porch"); see("Profit so far"); paint("13-site"); tap("Mark as finished"); see("Open again"); tap("Open again"); icon("Edit"); type("Note (optional)", "Second floor"); tap("Save"); see("Second floor"); icon("Back"); tap("Finished"); tap("Varghese · Shed"); icon("Edit"); tap("Delete"); tapLast("Delete"); assertEquals(2, shop.sites.size)
     }
 
     @Test fun ownLists() {
         start(); icon("Settings"); tap("Jobs and kinds of work"); type("New job", "Tile layer"); icon("Add: New job"); type("New kind of work", "Bathroom"); icon("Add: New kind of work"); assertEquals("Tile layer" to "Bathroom", shop.roles.last() to shop.works.last()); paint("19-lists")
         icon("Remove Helper"); assertEquals(listOf(Role.WORKER, "Tile layer"), shop.roles); icon("Back"); icon("Back"); tap("Add a worker"); type("Name", "Manu"); tap("Tile layer"); type("Wage per day", "900"); tap("Save"); assertEquals("Tile layer", shop.workers.single().role)
-        tap("Workers"); see("Tile layer"); app.store.update { it.copy(roles = listOf(Role.WORKER)) }; tap("Manu"); icon("Edit"); see("Tile layer")
+        tap("More"); tap("Workers"); see("Tile layer"); app.store.update { it.copy(roles = listOf(Role.WORKER)) }; tap("Manu"); icon("Edit"); see("Tile layer")
     }
 
-    @Test fun everyBuiltInEntryHasItsWords() { for (e in Trade.entries.flatMap { it.roles + it.works }) assertTrue(e, e in com.vstechlabs.crewroof.ui.WORDS) }
+    @Test fun everyBuiltInEntryHasItsWords() { for (e in Trade.entries.flatMap { it.roles + it.works } + Units.ALL) assertTrue(e, e in com.vstechlabs.crewroof.ui.WORDS) }
+
+    // ---- tools
+
+    @Test fun toolsFromSiteToSite() {
+        fill(Sample.shop()); start(); tap("Tools"); see("Scaffolding was to be returned", part = true); paint("25-tools"); icon("Add a tool"); type("Name of the tool", "Ladder"); type("Rent per day", "50"); paint("26-tool-form"); tap("Save"); val ladder = shop.tools.last(); assertEquals("L-01" to 50_00L, ladder.code to ladder.rent)
+        tap("Move tools"); nodes("Move 0").onFirst().assertIsNotEnabled(); tap("Ladder L-01"); tap("Thomas · Car porch"); paint("27-move"); tap("Move 1"); assertEquals(6L, Yard.place(shop, ladder.id))
+        tap("Ladder L-01"); see("Where it was"); tapLast("Thomas · Car porch"); see("Rent per day at this site"); type("Rent per day at this site", "0"); tap("First day"); tap("OK"); tap("Save"); assertEquals(0L, Yard.at(shop, ladder.id)!!.rent)
+        tapLast("Thomas · Car porch"); tap("It was never there"); tapLast("Remove"); see("Is at"); assertEquals(0L, Yard.place(shop, ladder.id)); icon("Edit"); tap("Hired in"); type("We pay per day", "80"); see("₹80"); tap("Return by"); tap("OK"); tap("Save"); assertTrue(shop.tools.last().let { it.hired && it.cost == 80_00L && it.rent == 0L && it.back == Sample.t })
+        tap("Move it"); tap("Joseph · Gate"); tap("Date"); tap("Cancel"); tap("Move 1"); assertEquals(7L, Yard.place(shop, ladder.id)); icon("Edit"); tap("No longer"); tap("Save"); icon("Back"); see("No longer in use")
+        icon("Add a tool"); type("Name of the tool", "Mistake"); tap("Save"); tap("Mistake M-01"); icon("Edit"); tap("Delete"); tapLast("Delete"); gone("Mistake M-01")
+        app.store.update { Book.finish(it, 6, true, Sample.t) }; see("Welding machine W-01 is still at Thomas", part = true); nodes("Move it").onFirst().go(); tap("Move 1"); assertEquals(0L, Yard.place(shop, shop.tools[0].id))
+    }
+
+    // ---- a job from its costs to its bill
+
+    @Test fun rentCanBeIncludedOrNot() {
+        fill(Sample.shop()); start(); tap("Sites"); tap("Joseph · Gate"); see("Included. So far ₹2,500"); see("Enter the agreed price", part = true); paint("28-labour-site"); tap("Tool rent on the client's bill"); see("Left out"); assertFalse(shop.site(7)!!.rent)
+        tap("Tool rent on the client's bill"); assertTrue(shop.site(7)!!.rent); icon("Edit"); tap("Leave out"); type("Agreed price (optional)", "50000"); tap("Save"); assertEquals(false to 50000_00L, shop.site(7)!!.let { it.rent to it.price })
+        icon("Back"); icon("Add a site"); type("Client", "New"); tap("Labour only"); tap("Save"); assertTrue("usual for labour only", shop.sites.last().rent); icon("Add a site"); type("Client", "Other"); tap("Save"); assertFalse(shop.sites.last().rent)
+    }
+
+    @Test fun costsPaymentsAndBill() {
+        fill(Sample.shop()); start(); tap("Sites"); tap("Joseph · Gate"); tap("+ Material or cost"); type("What", "Primer"); type("How much (optional)", "2 tins"); type("Amount", "900"); tap("Add a photo of the bill")
+        shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("bill", jpeg(0xFF99AA88.toInt())))) }; see("Other photo"); paint("29-cost"); tap("Save")
+        val x = shop.spends.last(); assertTrue(x.billed && x.amount == 900_00L); assertTrue(Pictures.file(app, x.file).exists()); assertTrue("backups must have it", x.file in shop.files)
+        tap("Primer"); tap("Remove"); tap("Transport"); tapLast("Leave out"); tap("Save"); assertEquals(SpendKind.TRANSPORT to "", shop.spends.last().let { it.kind to it.file }); assertFalse(Pictures.file(app, x.file).exists()); tap("Primer"); tap("Delete"); tapLast("Delete"); gone("Primer")
+        tap("+ Client payment"); type("Amount", "5000"); type("Note (optional)", "UPI"); tap("Save"); assertEquals(5000_00L, shop.receipts.last().amount)
+        tap("Make a bill"); see("A line has no price yet", part = true); tap("Labour"); type("Price for one", "1200"); tap("Save"); gone("A line has no price yet. Tap it to enter one."); val b = shop.papers.last(); assertEquals(PaperKind.BILL, b.kind); assertEquals(listOf("Labour", "Tool rent: Grinder G-01", "Tool rent: Scaffolding", "Lorry"), b.items.map { it.name })
+        assertEquals(19.5 * 1200 + 500 + 2000 + 1500, Office.sum(b).total / 100.0, 0.0); paint("30-bill"); keep(SheetPaint.bitmap(PaperText.of(app, shop, b)), "31-bill-sheet"); icon("Back"); see("Profit so far"); see("Balance due"); icon("Remove ₹5,000"); tapLast("Remove"); assertEquals(1, shop.receipts.size); tap("Joseph"); tap("Delete"); tapLast("Delete"); assertTrue(shop.papers.none { it.kind == PaperKind.BILL })
+    }
+
+    @Test fun quotationToSite() {
+        fill(Sample.shop()); start(); tap("More"); tap("Quotations and bills"); tap("Mary"); see("How the client sees it"); paint("32-quote"); icon("Back"); icon("New quotation"); type("Client", "Asha"); type("Place", "Kochi"); tap("Save"); see("Quotation Q-0002")
+        tap("+ Add a line"); type("What is it for?", "sliding"); tap("Sliding gate, MS 80×40 · ₹650"); type("How much", "10 x 5"); see("= 50 sq ft"); paint("33-line"); tap("Save"); see("10 × 5 = 50 sq ft × ₹650"); tap("+ Add a line"); type("What is it for?", "Fixing"); tap("lump sum"); type("Amount", "2500"); tap("Save")
+        tap("+ Add a line"); type("What is it for?", "Paint"); type("Another unit", "litre"); icon("Add: Another unit"); type("How much", "4"); type("Price for one", "300"); tap("Save"); see("4 litre × ₹300"); tap("Paint"); tap("Remove this line"); gone("Paint")
+        tap("18%"); type("Discount", "1000"); type("Note (optional)", "Two weeks"); val p = shop.papers.last(); assertEquals(PaperSum(35000_00, 1000_00, 34000_00, 3060_00, 40120_00), Office.sum(p)); assertEquals("Two weeks", p.note)
+        tap("Picture"); until("the share sheet") { shadowOf(activity).nextStartedActivity?.action == Intent.ACTION_CHOOSER }; tap("Send PDF"); until("the toast") { ShadowToast.getTextOfLatestToast() == "It could not be shared" }; tap("മലയാളം"); assertEquals("ml", app.prefs.settings.value.paperLanguage)
+        icon("Edit"); type("Place", "Aluva"); tap("Save"); tap("Client agreed: make it a site"); see("Profit so far"); assertEquals("Asha" to 34000_00L, shop.sites.last().let { it.client to it.price }); assertEquals(shop.sites.last().id, shop.paper(p.id)!!.site); icon("Back"); tap("Open the site"); see("Aluva")
+    }
+
+    @Test fun defaultsAndParts() {
+        fill(Sample.shop()); start(); icon("Settings"); tap("Tools, quotations and bills"); paint("34-defaults"); type("Percent", "10x"); type("Address", "Main road"); type("GSTIN", "32abc-1"); type("Payment details", "sample@upi"); type("Terms", "50% advance"); tap("Save"); assertEquals(listOf(true, 10L, "Main road", "32ABC1", "sample@upi", "50% advance"), shop.let { listOf(it.marginPercent, it.margin, it.address, it.gstin, it.payTo, it.terms) })
+        tap("Tools, quotations and bills"); tap("₹ per day"); type("₹ per day", "25"); tap("Tools and rent"); tapLast("Quotations and bills"); assertFalse(shop.useTools || shop.usePapers); tap("Save"); icon("Back"); tap("Gallery"); see("Add photos of finished work", part = true); tap("More"); gone("Quotations and bills"); see("Workers"); assertEquals("nothing is deleted", 3 to 1, shop.tools.size to shop.papers.size)
+    }
+
+    /** Long quotations go on several pages, and nothing is lost or cut on the way. */
+    @Test fun sheetsInBothLanguages() {
+        val s = Sample.shop().copy(address = "Main road, Aluva", gstin = "32SAMPLE", payTo = "sample@upi", terms = "50% advance"); val p = s.papers.last()
+        for (lang in listOf("en", "ml")) { val t = PaperText.of(SlipText.inLanguage(app, lang), s, p.copy(discount = 1000_00)); assertTrue(t.describe().contains("Q-0001")); keep(SheetPaint.bitmap(t), "35-quote-$lang") }
+        val long = PaperText.of(app, s, p.copy(items = List(40) { p.items[it % 4] })); val pages = ArrayList<Bitmap>()
+        SheetPaint.paginate(long, { Bitmap.createBitmap(SheetPaint.WIDTH, SheetPaint.PAGE, Bitmap.Config.ARGB_8888).also { b -> pages += b }.let(::Canvas).apply { drawColor(-1) } }) { }; assertTrue("${pages.size} pages", pages.size in 3..5); keep(pages[0], "36-page-1"); keep(pages.last(), "37-page-last")
+        runCatching { SheetPaint.pdf(long, ByteArrayOutputStream()) }
+    }
 
     // ---- photos
 
     @Test fun galleryFromPickToShare() {
-        app.store.update { Book.setTrade(it.copy(name = "Sample Works", phone = "000"), Trade.WELDING) }; start(); tap("Gallery"); see("Add photos of finished work", part = true); icon("Add photos")
+        app.store.update { Book.setTrade(it.copy(name = "Sample Works", phone = "000"), Trade.WELDING) }; start(); tap("More"); tap("Gallery"); see("Add photos of finished work", part = true); icon("Add photos")
         val asked = shadowOf(activity).nextStartedActivityForResult
         val uris = listOf(picked("a", jpeg(0xFF8899AA.toInt())), picked("b", jpeg(0xFFAA8866.toInt(), 3000, 1500)), picked("broken", ByteArray(9)))
         val data = Intent().apply { clipData = android.content.ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) } } }
@@ -243,13 +302,13 @@ class ScreensTest {
 
     // ---- everything that can be pressed
 
-    @Test fun pressEverything() { fill(Sample.shop()); Walk(rule) { launch() }.use { w -> val n = w.run(600); println("Pressed $n different things; forms: ${w.forms}"); assertTrue("only $n: ${w.path.takeLast(20)}", n > 120) } }
+    @Test fun pressEverything() { fill(Sample.shop()); Walk(rule) { launch() }.use { w -> val n = w.run(900); println("Pressed $n different things; forms: ${w.forms}"); assertTrue("only $n: ${w.path.takeLast(20)}", n > 120) } }
 
     @Test @Config(qualifiers = "w360dp-h640dp") fun smallPhoneLargeTextMalayalam() { RuntimeEnvironment.setFontScale(1.4f); fill(Sample.shop()); app.prefs.update { it.copy(language = "ml", dark = "DARK") }; Walk(rule) { launch() }.use { assertTrue(it.run(250) > 60) } }
 
     @Test @Config(qualifiers = "w360dp-h740dp") fun malayalamPictures() {
         fill(Sample.shop()); app.prefs.update { it.copy(language = "ml") }; start(); paint("20-ml-today")
-        for ((i, t) in listOf("ശമ്പളം", "സൈറ്റുകൾ", "ജോലിക്കാർ").withIndex()) { tapLast(t); paint("2${i + 1}-ml") }
+        for ((i, t) in listOf("ശമ്പളം", "സൈറ്റുകൾ", "ടൂളുകൾ").withIndex()) { tapLast(t); paint("2${i + 1}-ml") }
     }
 
     // ---- starting

@@ -27,8 +27,49 @@ enum class Trade(val roles: List<String>, val works: List<String>) {
 
 data class Worker(val id: Long, val name: String, val role: String, val wage: Long, val ot: Long, val active: Boolean = true)
 
+/**
+ * [price] is what was agreed with the client before GST, 0 = not agreed. [rent] = tool rent goes on the client's bill: usual for labour-only
+ * jobs, but the owner's choice for each site. [ended] = the day it was finished, after which no rent is counted; 0 = not finished.
+ */
 data class Site(
     val id: Long, val client: String, val work: String, val place: String = "", val note: String = "", val labourOnly: Boolean = false, val done: Boolean = false,
+    val price: Long = 0, val rent: Boolean = labourOnly, val ended: Long = 0,
+)
+
+/**
+ * Something that goes from site to site. An own tool has a [rent] per day; one that is [hired] in has the [cost] per day that we pay, and
+ * [back] is when it must be returned (0 = no date).
+ */
+data class Tool(
+    val id: Long, val name: String, val code: String = "", val hired: Boolean = false, val rent: Long = 0, val cost: Long = 0, val back: Long = 0, val note: String = "", val active: Boolean = true,
+)
+
+/** A tool at a site, first and last day included; [to] 0 = still there. The rates are kept with it, as with a worker's day. */
+data class Stay(val id: Long, val tool: Long, val site: Long, val from: Long, val to: Long, val rent: Long, val cost: Long)
+
+/** Names are saved: never rename one. */
+enum class SpendKind { MATERIAL, TRANSPORT, OTHER }
+
+/** Money spent for a site. [billed] = the client pays it on top. [file] is a photo of the bill in the gallery folder, or empty. */
+data class Spend(val id: Long, val site: Long, val kind: SpendKind, val date: Long, val name: String, val quantity: String, val amount: Long, val billed: Boolean, val file: String = "")
+
+/** Money from the client. */
+data class Receipt(val id: Long, val site: Long, val date: Long, val amount: Long, val note: String = "")
+
+object Units {
+    const val SQFT = "@SQFT"; const val RFT = "@RFT"; const val KG = "@KG"; const val ITEM = "@ITEM"; const val DAY = "@DAY"; const val LUMP = "@LUMP"
+    val ALL = listOf(SQFT, RFT, KG, ITEM, DAY, LUMP)
+}
+
+/** One line of a quotation or bill. [size] is what was typed, such as 12 x 6; [quantity] is in hundredths. */
+data class Item(val name: String, val unit: String, val size: String, val quantity: Long, val rate: Long)
+
+enum class PaperKind { QUOTE, BILL }
+
+/** A quotation or a bill. It keeps its own lines, so one that was sent never changes by itself. [site] 0 = none yet. */
+data class Paper(
+    val id: Long, val kind: PaperKind, val number: Long, val client: String, val place: String, val work: String, val date: Long,
+    val items: List<Item> = emptyList(), val gst: Int = 0, val discount: Long = 0, val note: String = "", val site: Long = 0,
 )
 
 /** Some hours of one day at one place. */
@@ -64,9 +105,20 @@ data class Shop(
     val money: List<Money> = emptyList(), val photos: List<Photo> = emptyList(), val changes: List<Change> = emptyList(), val nextId: Long = 1,
     /** Null until the user has said what the business does. */
     val trade: Trade? = null, val roles: List<String> = Trade.OTHER.roles, val works: List<String> = Trade.OTHER.works,
+    val tools: List<Tool> = emptyList(), val stays: List<Stay> = emptyList(), val spends: List<Spend> = emptyList(), val receipts: List<Receipt> = emptyList(), val papers: List<Paper> = emptyList(),
+    /** Parts of the app a business may not need. */
+    val useTools: Boolean = true, val usePapers: Boolean = true,
+    /** Added to what a hired-in tool costs: percent, or paise per day. */
+    val marginPercent: Boolean = true, val margin: Long = 0,
+    /** For quotations and bills. */
+    val address: String = "", val gstin: String = "", val payTo: String = "", val terms: String = "",
 ) {
     val activeWorkers get() = workers.filter { it.active }
     fun worker(id: Long) = workers.find { it.id == id }
+    fun tool(id: Long) = tools.find { it.id == id }
+    fun paper(id: Long) = papers.find { it.id == id }
+    /** Every picture that belongs to the records. */
+    val files get() = photos.map { it.file } + spends.map { it.file }.filter { it.isNotEmpty() }
     fun site(id: Long) = sites.find { it.id == id }
     fun day(worker: Long, date: Long) = days.find { it.worker == worker && it.date == date }
 

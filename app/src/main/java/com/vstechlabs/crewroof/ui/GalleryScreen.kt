@@ -71,7 +71,7 @@ private const val AT_ONCE = 30
 
 /** Photos of finished work, by kind, to show and send to new clients. */
 @Composable
-fun GalleryScreen(app: App, shop: Shop, modifier: Modifier) {
+fun GalleryScreen(app: App, shop: Shop, modifier: Modifier, onBack: (() -> Unit)?) {
     val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val settings by app.prefs.settings.collectAsStateWithLifecycle()
     var kind by rememberSaveable { mutableStateOf<String?>(null) }
@@ -95,7 +95,7 @@ fun GalleryScreen(app: App, shop: Shop, modifier: Modifier) {
     val photos = remember(shop.photos, kind, query) { Book.find(shop.photos, kind, query) }
 
     Column(modifier) {
-        TabTitle(stringResource(R.string.gallery), stringResource(R.string.add_photos)) { pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+        TabTitle(stringResource(R.string.gallery), stringResource(R.string.add_photos), onBack) { pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
         if (shop.photos.isEmpty()) { Empty(stringResource(R.string.no_photos)); return@Column }
         Field(stringResource(R.string.search), query, Modifier.fillMaxWidth().padding(horizontal = 16.dp), last = true) { query = it }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
@@ -161,7 +161,7 @@ private fun Card(p: Photo, place: Int, onOpen: () -> Unit, onFlip: () -> Unit) {
 }
 
 @Composable
-private fun Picture(file: String, large: Boolean, name: String, modifier: Modifier, scale: ContentScale) {
+fun Picture(file: String, large: Boolean, name: String, modifier: Modifier, scale: ContentScale) {
     val ctx = LocalContext.current
     val b by produceState(Pictures.cached(file), file, large) { value = (if (large) Pictures.large(ctx, file) else Pictures.thumb(ctx, file)) ?: value }
     val shown = b

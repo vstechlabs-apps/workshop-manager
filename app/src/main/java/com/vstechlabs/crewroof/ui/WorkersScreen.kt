@@ -37,14 +37,17 @@ import java.time.YearMonth
 
 /** The top of a main screen: its name and what can be added. */
 @Composable
-fun TabTitle(title: String, add: String, onAdd: () -> Unit) = Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+fun TabTitle(title: String, add: String, onBack: (() -> Unit)? = null, onAdd: () -> Unit) = Row(
+    Modifier.fillMaxWidth().padding(start = if (onBack == null) 20.dp else 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+) {
+    if (onBack != null) RoundButton(Ic.BACK, stringResource(R.string.back), onClick = onBack)
     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
     RoundButton(Ic.PLUS, add, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary, onClick = onAdd)
 }
 
 @Composable
 fun WorkersScreen(shop: Shop, modifier: Modifier, nav: Nav) = Column(modifier) {
-    TabTitle(stringResource(R.string.workers), stringResource(R.string.add_worker)) { nav.editWorker() }
+    TabTitle(stringResource(R.string.workers), stringResource(R.string.add_worker), nav::back) { nav.editWorker() }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         if (shop.workers.isEmpty()) Empty(stringResource(R.string.no_workers))
         val (here, left) = shop.workers.partition { it.active }

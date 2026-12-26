@@ -88,9 +88,12 @@ object Book {
     fun saveSite(s: Shop, x: Site): Shop =
         if (x.id == 0L) s.copy(sites = s.sites + x.copy(id = s.nextId), nextId = s.nextId + 1) else s.copy(sites = s.sites.map { if (it.id == x.id) x else it })
 
+    fun finish(s: Shop, site: Long, done: Boolean, today: Long): Shop = s.site(site)?.let { saveSite(s, it.copy(done = done, ended = if (done) today else 0)) } ?: s
+
     /** Only someone, or something, without any records can be deleted. Others are marked as left or finished. */
     fun canDeleteWorker(s: Shop, id: Long) = s.days.none { it.worker == id } && s.money.none { it.worker == id }
-    fun canDeleteSite(s: Shop, id: Long) = s.days.none { d -> d.parts.any { it.site == id } }
+    fun canDeleteSite(s: Shop, id: Long) =
+        s.days.none { d -> d.parts.any { it.site == id } } && s.stays.none { it.site == id } && s.spends.none { it.site == id } && s.receipts.none { it.site == id } && s.papers.none { it.site == id }
     fun deleteWorker(s: Shop, id: Long) = if (canDeleteWorker(s, id)) s.copy(workers = s.workers.filter { it.id != id }) else s
     fun deleteSite(s: Shop, id: Long) = if (canDeleteSite(s, id)) s.copy(sites = s.sites.filter { it.id != id }) else s
 

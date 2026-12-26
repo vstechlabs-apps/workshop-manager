@@ -10,12 +10,15 @@ import com.vstechlabs.crewroof.logic.MoneyKind
 import com.vstechlabs.crewroof.logic.Role
 import com.vstechlabs.crewroof.logic.Shop
 import com.vstechlabs.crewroof.logic.Site
+import com.vstechlabs.crewroof.logic.SpendKind
 import com.vstechlabs.crewroof.logic.Trade
+import com.vstechlabs.crewroof.logic.Units
 import com.vstechlabs.crewroof.logic.Work
 
 /** The words for what the logic only knows by its code name. */
 val WORDS: Map<String, Int> = mapOf(
     Role.WELDER to R.string.role_welder, Role.FABRICATOR to R.string.role_fabricator, Role.HELPER to R.string.role_helper, Role.PAINTER to R.string.role_painter, Role.WORKER to R.string.role_worker,
+    Units.SQFT to R.string.unit_sqft, Units.RFT to R.string.unit_rft, Units.KG to R.string.unit_kg, Units.ITEM to R.string.unit_item, Units.DAY to R.string.unit_day, Units.LUMP to R.string.unit_lump,
     Work.GATE to R.string.work_gate, Work.GRILL to R.string.work_grill, Work.CAR_PORCH to R.string.work_car_porch, Work.SHED to R.string.work_shed, Work.ROOFING to R.string.work_roofing,
     Work.RAILING to R.string.work_railing, Work.STAIRCASE to R.string.work_staircase, Work.NEW to R.string.work_new, Work.REPAIR to R.string.work_repair, Work.OTHER to R.string.other,
 )
@@ -30,6 +33,13 @@ val Trade.label: Int
     get() = when (this) {
         Trade.WELDING -> R.string.trade_welding
         Trade.OTHER -> R.string.trade_other
+    }
+
+val SpendKind.label: Int
+    get() = when (this) {
+        SpendKind.MATERIAL -> R.string.material
+        SpendKind.TRANSPORT -> R.string.transport
+        SpendKind.OTHER -> R.string.other
     }
 
 val MoneyKind.label: Int
