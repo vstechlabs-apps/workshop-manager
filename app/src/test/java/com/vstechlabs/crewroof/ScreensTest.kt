@@ -34,6 +34,7 @@ import com.vstechlabs.crewroof.data.Store
 import com.vstechlabs.crewroof.logic.*
 import com.vstechlabs.crewroof.ui.MainActivity
 import com.vstechlabs.crewroof.ui.PaperText
+import com.vstechlabs.crewroof.ui.measureMessage
 import com.vstechlabs.crewroof.ui.SheetPaint
 import com.vstechlabs.crewroof.ui.SlipPaint
 import com.vstechlabs.crewroof.ui.SlipText
