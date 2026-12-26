@@ -53,7 +53,8 @@ jobs:
       - name: Save the log of a failed build to the build-log branch
         if: failure() || cancelled()
         run: |
-          mkdir out && tail -c 400000 build.log > out/build.log && cd out && git init -q -b build-log && git add -A
+          mkdir out && [ ! -f app/build/hang.txt ] || cat app/build/hang.txt >> build.log
+          tail -c 400000 build.log > out/build.log && cd out && git init -q -b build-log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Failed build ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-log
 

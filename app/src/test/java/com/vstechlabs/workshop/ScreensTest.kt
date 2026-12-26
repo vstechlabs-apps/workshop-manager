@@ -78,8 +78,9 @@ private object Sample {
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ScreensTest {
+    @get:Rule(order = 0) val watchdog = Watchdog(150)
     // Without this the screens' background work goes on in a wrong thread after a pause, which no phone does.
-    @get:Rule val rule = createEmptyComposeRule(StandardTestDispatcher())
+    @get:Rule(order = 1) val rule = createEmptyComposeRule(StandardTestDispatcher())
     private val app get() = RuntimeEnvironment.getApplication() as App
     private lateinit var activity: MainActivity
     private var scenario: ActivityScenario<MainActivity>? = null
