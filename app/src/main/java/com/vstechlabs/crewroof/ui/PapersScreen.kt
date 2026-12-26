@@ -190,7 +190,7 @@ fun ItemForm(app: App, shop: Shop, paper: Long, at: Int, modifier: Modifier, nav
             }
             Panel {
                 if (!lump) Field(stringResource(R.string.quantity), size, hint = if (quantity != null && size.any { it in "xX×*" }) "= " + Office.quantity(quantity) + " " + word(unit) else stringResource(R.string.quantity_hint)) { size = it.take(40) }
-                MoneyField(stringResource(if (lump) R.string.amount else R.string.rate), rate, last = true) { rate = it }
+                MoneyField(stringResource(if (lump) R.string.amount else R.string.price_for_one), rate, last = true) { rate = it }
                 Pair2(stringResource(R.string.amount), Rupee.text(Office.amount(item)), strong = true)
             }
             if (old != null) TextButton({ nav.back(); app.store.update { Office.removeItem(it, paper, at) } }, Modifier.padding(horizontal = 16.dp)) { Text(stringResource(R.string.remove_line)) }

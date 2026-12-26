@@ -255,7 +255,7 @@
     <string name="own_unit">Another unit</string>
     <string name="quantity">How much</string>
     <string name="quantity_hint">A number, or a size such as 12 x 6</string>
-    <string name="rate">Price for one</string>
+    <string name="price_for_one">Price for one</string>
     <string name="remove_line">Remove this line</string>
     <string name="for_whom">For</string>
     <string name="pay_to_line">Pay to: %1$s</string>

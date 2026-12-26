@@ -255,7 +255,7 @@
     <string name="own_unit">വേറെ അളവ്</string>
     <string name="quantity">എത്ര</string>
     <string name="quantity_hint">സംഖ്യ, അല്ലെങ്കിൽ 12 x 6 പോലെ അളവ്</string>
-    <string name="rate">ഒന്നിന്റെ വില</string>
+    <string name="price_for_one">ഒന്നിന്റെ വില</string>
     <string name="remove_line">ഈ വരി ഒഴിവാക്കുക</string>
     <string name="for_whom">കസ്റ്റമർ</string>
     <string name="pay_to_line">പണം അയയ്ക്കാൻ: %1$s</string>
