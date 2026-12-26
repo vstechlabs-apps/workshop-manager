@@ -227,6 +227,9 @@ class ScreensTest {
     @Test fun sheetsInBothLanguages() {
         val s = Sample.shop().copy(address = "Main road, Aluva", gstin = "32SAMPLE", payTo = "sample@upi", terms = "50% advance"); val p = s.papers.last()
         for (lang in listOf("en", "ml")) { val t = PaperText.of(SlipText.inLanguage(app, lang), s, p.copy(discount = 1000_00)); assertTrue(t.describe().contains("Q-0001")); keep(SheetPaint.bitmap(t), "35-quote-$lang") }
+        fun ink(b: Bitmap) = (0 until 6000).count { b.getPixel(64 + it % 60 * 15, 40 + it / 60 * 13) != -1 }
+        // Found in 0.2.0: with some numbers of lines the last page was empty.
+        for (n in 1..45) { val made = ArrayList<Bitmap>(); SheetPaint.paginate(PaperText.of(app, s, p.copy(items = List(n) { p.items[it % 4] })), { Bitmap.createBitmap(SheetPaint.WIDTH, SheetPaint.PAGE, Bitmap.Config.ARGB_8888).also { b -> made += b }.let(::Canvas).apply { drawColor(-1) } }) { }; made.forEachIndexed { i, b -> assertTrue("$n lines, page ${i + 1} of ${made.size} is empty", ink(b) > 10); b.recycle() } }
         val long = PaperText.of(app, s, p.copy(items = List(40) { p.items[it % 4] })); val pages = ArrayList<Bitmap>()
         SheetPaint.paginate(long, { Bitmap.createBitmap(SheetPaint.WIDTH, SheetPaint.PAGE, Bitmap.Config.ARGB_8888).also { b -> pages += b }.let(::Canvas).apply { drawColor(-1) } }) { }; assertTrue("${pages.size} pages", pages.size in 3..5); keep(pages[0], "36-page-1"); keep(pages.last(), "37-page-last")
         runCatching { SheetPaint.pdf(long, ByteArrayOutputStream()) }

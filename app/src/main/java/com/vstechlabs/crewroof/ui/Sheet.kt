@@ -66,7 +66,7 @@ object SheetPaint {
     private const val INNER = WIDTH - 2 * EDGE
     private const val INK = 0xFF16202E.toInt(); private const val SOFT = 0xFF566272.toInt(); private const val AMBER = 0xFFF5A623.toInt(); private const val LINE = 0xFFDDE1E7.toInt()
 
-    private class Piece(val height: Float, val draw: (Canvas, Float) -> Unit)
+    private class Piece(val height: Float, val gap: Boolean = false, val draw: (Canvas, Float) -> Unit)
 
     private fun paint(size: Float, colour: Int = INK, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; color = colour; typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
 
@@ -99,13 +99,13 @@ object SheetPaint {
             val h = 22f + n.height + (if (d == null) 0f else 6f + d.height) + 22f
             add(Piece(h) { c, y -> c.put(n, EDGE, y + 22); d?.let { c.put(it, EDGE, y + 28 + n.height) }; c.put(amount, WIDTH - EDGE - wide - 4, y + 22); c.rule(y + h) })
         }
-        add(Piece(20f) { _, _ -> })
+        add(Piece(20f, gap = true) { _, _ -> })
         t.sums.forEach { add(pair(it.first, it.second, paint(34f, SOFT), 20f)) }
         add(pair(t.total.first, t.total.second, paint(50f, bold = true), 30f))
         t.after.forEachIndexed { i, a -> add(pair(a.first, a.second, paint(36f, if (i == t.after.lastIndex) INK else SOFT, bold = i == t.after.lastIndex), 20f)) }
-        if (t.foot.isNotEmpty()) add(Piece(30f) { _, _ -> })
+        if (t.foot.isNotEmpty()) add(Piece(30f, gap = true) { _, _ -> })
         t.foot.forEach { f -> val b = block(f, paint(30f, SOFT), INNER); add(Piece(b.height + 22f) { c, y -> c.put(b, EDGE, y + 11) }) }
-        add(Piece(48f) { _, _ -> })
+        add(Piece(48f, gap = true) { _, _ -> })
     }
 
     fun bitmap(t: PaperText): Bitmap {
@@ -116,10 +116,11 @@ object SheetPaint {
         }
     }
 
-    /** Which pieces go on which page. */
+    /** Which pieces go on which page. An empty space never begins one, or the last page could be blank. */
     private fun pages(t: PaperText): List<List<Piece>> {
         val out = arrayListOf(arrayListOf<Piece>()); var y = 0f
         for (p in pieces(t)) {
+            if (p.gap && y + p.height > PAGE - 70) continue
             if (y + p.height > PAGE - 70 && out.last().isNotEmpty()) { out += arrayListOf<Piece>(); y = 60f }
             out.last() += p; y += p.height
         }

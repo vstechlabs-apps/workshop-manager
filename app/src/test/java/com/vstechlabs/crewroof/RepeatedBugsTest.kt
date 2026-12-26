@@ -18,7 +18,7 @@ class RepeatedBugsTest {
     @Test fun noLayoutThatCrashesInsideDialogs() = assertEquals(emptyList<String>(), screens.filter { Regex("BoxWithConstraints\\s*\\(|SubcomposeLayout").containsMatchIn(it.readText()) }.map { it.name })
 
     /** Both languages must have the same texts with the same blanks to fill, or the app crashes or shows English in one of them. */
-    @Test fun noTextIsThereTwice() { for (d in listOf("values", "values-ml")) Regex("name=\"(\\w+)\"").findAll(File(main, "res/$d/strings.xml").readText()).map { it.groupValues[1] }.toList().let { assertEquals(it.toSet().size, it.size) } }
+    @Test fun noTextIsThereTwice() { for (d in listOf("values", "values-ml")) Regex("<string name=\"(\\w+)\"").findAll(File(main, "res/$d/strings.xml").readText()).map { it.groupValues[1] }.toList().let { assertEquals(it.toSet().size, it.size) } }
 
     @Test fun bothLanguagesMatch() {
         fun text(dir: String) = File(main, "res/$dir/strings.xml").readText()

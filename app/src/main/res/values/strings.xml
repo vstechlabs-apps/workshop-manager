@@ -250,7 +250,7 @@
     <string name="unit_rft">running ft</string>
     <string name="unit_kg">kg</string>
     <string name="unit_item">item</string>
-    <string name="unit_day">day</string>
+    <string name="unit_day">days</string>
     <string name="unit_lump">lump sum</string>
     <string name="own_unit">Another unit</string>
     <string name="quantity">How much</string>

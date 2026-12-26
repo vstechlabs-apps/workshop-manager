@@ -236,7 +236,7 @@
     <string name="add_line">വരി ചേർക്കുക</string>
     <string name="no_gst">GST ഇല്ല</string>
     <string name="discount">കിഴിവ്</string>
-    <string name="subtotal">ആകെ (കിഴിവിന് മുമ്പ്)</string>
+    <string name="subtotal">വരികളുടെ ആകെ</string>
     <string name="total">ആകെ തുക</string>
     <string name="client_agreed">കസ്റ്റമർ സമ്മതിച്ചു: സൈറ്റ് ആക്കുക</string>
     <string name="open_site">സൈറ്റ് തുറക്കുക</string>
