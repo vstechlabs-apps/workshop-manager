@@ -9,6 +9,7 @@ import com.vstechlabs.crewroof.App
 import com.vstechlabs.crewroof.app
 import com.vstechlabs.crewroof.logic.AutoNames
 import com.vstechlabs.crewroof.logic.Shop
+import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -68,7 +69,8 @@ object AutoBackup {
     }
 
     /** A folder app (a memory card, for example) can fail in many ways, none of which may close CrewRoof. */
-    private inline fun <T> safely(work: () -> T): T? = try { work() } catch (_: IOException) { null } catch (_: RuntimeException) { null }
+    private inline fun <T> safely(work: () -> T): T? = try { work() } catch (e: IOException) { note(e) } catch (e: RuntimeException) { note(e) }
+    private fun note(e: Exception): Nothing? { Log.w("CrewRoof", "Automatic backup", e); return null }
 
     private fun list(ctx: Context, dir: Uri): Map<String, Entry> {
         val out = HashMap<String, Entry>()

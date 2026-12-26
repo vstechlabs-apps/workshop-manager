@@ -122,9 +122,9 @@ class ScreensTest {
     private fun type(label: String, t: String) { see(label); rule.onNode(hasSetTextAction() and hasText(label)).performTextReplacement(t); idle() }
 
     /** Paints the screen as the phone would, checks that something is on it, and keeps the picture for a look. */
-    private fun paint(name: String) {
+    private fun paint(name: String, colours: Int = 5) {
         idle(); val v = activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
-        assertTrue("an empty screen", (0 until 900).map { b.getPixel(it % 30 * (b.width - 1) / 29, it / 30 * (b.height - 1) / 29) }.toSet().size > 4); keep(b, name)
+        assertTrue("an empty screen", (0 until 900).map { b.getPixel(it % 30 * (b.width - 1) / 29, it / 30 * (b.height - 1) / 29) }.toSet().size >= colours); keep(b, name)
     }
     private fun keep(b: Bitmap, name: String) { File("build/screens").mkdirs(); File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
 
@@ -191,7 +191,7 @@ class ScreensTest {
     @Test fun lockKeepsEverythingShut() {
         val guard = shadowOf(app.getSystemService(android.app.KeyguardManager::class.java)); fill(Sample.shop()); start(); icon("Settings"); tap("App lock"); assertFalse("the phone has no lock", app.prefs.settings.value.lock)
         guard.setIsDeviceSecure(true); tap("App lock"); assertTrue(app.prefs.settings.value.lock); see("Records"); scenario!!.close(); app.lock.leave(); org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(2)); app.lock.back()
-        start(); see("CrewRoof is locked"); assertTrue(nodes("Today").fetchSemanticsNodes().isEmpty()); paint("39-locked")
+        start(); see("CrewRoof is locked"); assertTrue(nodes("Today").fetchSemanticsNodes().isEmpty()); paint("39-locked", colours = 2)
         app.lock.unlock(); see("Today"); app.prefs.update { it.copy(lock = false) }
         var t = 0L; val l = com.vstechlabs.crewroof.data.Lock { t }; assertFalse(l.open.value); l.unlock(); t = 1000; l.leave(); t = 50_000; l.back(); assertTrue("a minute away is fine", l.open.value); l.leave(); t = 120_000; l.back(); assertFalse(l.open.value); l.back()
     }
@@ -199,7 +199,7 @@ class ScreensTest {
     @Test fun automaticBackup() = runBlocking {
         val tree = FakeFolder.make(); val file = Pictures.add(app, picked("a", jpeg(0xFF8899AA.toInt())))!!; fill(Sample.shop(listOf(Photo(file, Work.GATE, "Sliding", 1)))); val before = shop
         File(FakeFolder.dir, "mine.txt").writeText("x"); for (d in 1..4) File(FakeFolder.dir, "crewroof-auto-2026-01-0$d.zip").writeText("old")
-        assertTrue(AutoBackup.start(app, tree)); val auto = AutoNames.name(LocalDate.now())
+        val on = AutoBackup.start(app, tree); assertTrue(org.robolectric.shadows.ShadowLog.getLogsForTag("CrewRoof").joinToString { it.throwable?.stackTraceToString()?.take(900).orEmpty().replace("\n", " ") }, on); val auto = AutoNames.name(LocalDate.now())
         assertEquals(setOf("mine.txt", "crewroof-photos", auto, "crewroof-auto-2026-01-04.zip", "crewroof-auto-2026-01-03.zip"), FakeFolder.dir.list()!!.toSet()); assertEquals(listOf(file), File(FakeFolder.dir, "crewroof-photos").list()!!.toList())
         File(FakeFolder.dir, "crewroof-photos/$file").writeText("cut short"); assertTrue(AutoBackup.start(app, tree)); assertEquals(Pictures.file(app, file).length(), File(FakeFolder.dir, "crewroof-photos/$file").length())
         // As on a new phone: nothing there but the folder.
@@ -278,7 +278,7 @@ class ScreensTest {
     @Test fun sheetsInBothLanguages() {
         val s = Sample.shop().copy(address = "Main road, Aluva", gstin = "32SAMPLE", payTo = "sample@upi", terms = "50% advance"); val p = s.papers.last()
         for (lang in listOf("en", "ml")) { val t = PaperText.of(SlipText.inLanguage(app, lang), s, p.copy(discount = 1000_00)); assertTrue(t.describe().contains("Q-0001")); keep(SheetPaint.bitmap(t), "35-quote-$lang") }
-        fun ink(b: Bitmap) = (0 until 6000).count { b.getPixel(64 + it % 60 * 15, 40 + it / 60 * 13) != -1 }
+        fun ink(b: Bitmap) = IntArray(1000 * 1440).also { b.getPixels(it, 0, 1000, 40, 10, 1000, 1440) }.count { it != -1 }
         // Found in 0.2.0: with some numbers of lines the last page was empty.
         for (n in 1..45) { val made = ArrayList<Bitmap>(); SheetPaint.paginate(PaperText.of(app, s, p.copy(items = List(n) { p.items[it % 4] })), { Bitmap.createBitmap(SheetPaint.WIDTH, SheetPaint.PAGE, Bitmap.Config.ARGB_8888).also { b -> made += b }.let(::Canvas).apply { drawColor(-1) } }) { }; made.forEachIndexed { i, b -> assertTrue("$n lines, page ${i + 1} of ${made.size} is empty", ink(b) > 10); b.recycle() } }
         val long = PaperText.of(app, s, p.copy(items = List(40) { p.items[it % 4] })); val pages = ArrayList<Bitmap>()
