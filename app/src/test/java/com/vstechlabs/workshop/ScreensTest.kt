@@ -89,10 +89,10 @@ class ScreensTest {
     private fun fill(s: Shop) { app.store.update { s }; app.store.settle() }
     private fun launch() = ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java))
     private fun start() { scenario = launch().also { s -> s.onActivity { activity = it } }; rule.waitForIdle() }
-    private fun idle() { shadowOf(Looper.getMainLooper()).idle(); rule.waitForIdle() }
+    private fun idle() { shadowOf(Looper.getMainLooper()).idle(); rule.mainClock.advanceTimeBy(32); rule.waitForIdle() }
     private fun until(what: String, ok: () -> Boolean) {
         val end = System.currentTimeMillis() + 15_000
-        while (!ok()) { if (System.currentTimeMillis() > end) throw AssertionError("Waited in vain for: $what\nOn screen: ${onScreen()}"); idle(); Thread.sleep(5) }
+        while (!ok()) { if (System.currentTimeMillis() > end) throw AssertionError("Waited in vain for: $what\nOn screen: ${onScreen()}"); rule.mainClock.advanceTimeBy(48); idle(); Thread.sleep(5) }
         idle()
     }
     private fun onScreen() = rule.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }).fetchSemanticsNodes().joinToString(" | ") { n -> n.config[SemanticsProperties.Text].joinToString() }
@@ -179,7 +179,7 @@ class ScreensTest {
     }
 
     @Test fun damagedRecordsAreKeptAndReported() {
-        File(app.filesDir, "shop.txt").writeText("WORKSHOP\t1\nS\tcut"); start(); see("could not be read", part = true); assertTrue(app.filesDir.list()!!.any { it.startsWith("shop-damaged") }); tap("Settings"); see("Records")
+        File(app.filesDir, "shop.txt").writeText("WORKSHOP\t1\nS\tcut"); app.store = Store(app); assertTrue(app.store.damaged); start(); see("could not be read", part = true); assertTrue(app.filesDir.list()!!.any { it.startsWith("shop-damaged") }); tap("Settings"); see("Records")
     }
 
     @Test fun fullPhoneIsReported() {

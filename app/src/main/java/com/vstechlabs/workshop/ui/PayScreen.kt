@@ -67,7 +67,7 @@ fun PayScreen(app: App, shop: Shop, week: Week, today: LocalDate, modifier: Modi
 /** How the amount came about, in one line. */
 @Composable
 fun slipLine(s: Slip): String = listOfNotNull(
-    s.work.sumOf { it.minutes }.takeIf { it > 0 }?.let { stringResource(R.string.days_n, s.work.map { r -> Span.days(r.minutes, r.full) + " × " + Rupee.plain(r.rate) }.joinToString(" + ")) },
+    s.work.sumOf { it.minutes }.takeIf { it > 0 }?.let { s.work.map { r -> stringResource(R.string.days_n, Span.days(r.minutes, r.full)) + " × " + Rupee.plain(r.rate) }.joinToString(" + ") },
     s.overtime.sumOf { it.minutes }.takeIf { it > 0 }?.let { "${Span.hours(it)} h " + stringResource(R.string.ot) },
     s.sum(MoneyKind.ADVANCE).takeIf { it > 0 }?.let { "−${Rupee.plain(it)} " + stringResource(R.string.advance_short) },
     s.opening.takeIf { it != 0L }?.let { stringResource(R.string.from_before, (if (it < 0) "−" else "+") + Rupee.plain(it)) },

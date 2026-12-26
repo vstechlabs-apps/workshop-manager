@@ -11,7 +11,12 @@ import kotlinx.coroutines.launch
 
 class App : Application() {
     val prefs by lazy { Prefs(this) }
-    val store by lazy { Store(this) }
+    private var opened: Store? = null
+
+    /** The shop's records. The tests put in a new one, as if the app had been closed and opened again. */
+    var store: Store
+        @Synchronized get() = opened ?: Store(this).also { opened = it }
+        @Synchronized set(v) { opened = v }
 
     private val scope = MainScope()
 

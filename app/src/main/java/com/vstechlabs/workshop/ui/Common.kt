@@ -184,7 +184,7 @@ fun <T> Segments(options: List<Pair<T, String>>, selected: T, onPick: (T) -> Uni
 
 @Composable
 fun RoundButton(icon: String, label: String, color: Color = MaterialTheme.colorScheme.surfaceContainer, tint: Color = MaterialTheme.colorScheme.onSurface, enabled: Boolean = true, onClick: () -> Unit) =
-    Surface(onClick, Modifier.size(44.dp).semantics { contentDescription = label }, enabled, CircleShape, if (enabled) color else color.copy(alpha = 0.4f)) {
+    Surface(onClick, Modifier.size(44.dp).semantics { contentDescription = label }, enabled, CircleShape, if (enabled) color else color.copy(alpha = color.alpha * 0.4f)) {
         Box(contentAlignment = Alignment.Center) { Line(icon, 20.dp, if (enabled) tint else tint.copy(alpha = 0.4f), width = 2.4f) }
     }
 

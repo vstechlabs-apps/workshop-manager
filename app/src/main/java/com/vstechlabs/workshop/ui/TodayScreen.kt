@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vstechlabs.workshop.App
@@ -51,7 +52,7 @@ fun TodayScreen(app: App, shop: Shop, date: LocalDate, today: LocalDate, modifie
 
     Column(modifier) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(shop.name.ifEmpty { stringResource(R.string.app_name) }, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(shop.name.ifEmpty { stringResource(R.string.app_name) }, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             RoundButton(Ic.SETTINGS, stringResource(R.string.settings), onClick = nav::settings)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
