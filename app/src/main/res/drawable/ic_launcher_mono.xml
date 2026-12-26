@@ -1,5 +1,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- A gate with one amber bar. Placeholder until a logo is chosen. -->
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M34,74 V44 C44,32 64,32 74,44 V74 Z M34,62 H74 M44,74 V37.5 M64,74 V37.5" />
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M54,74 V35.500" />
+    <!-- A roof over a crew of three. -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M28.5,49 L54,31 L79.5,49" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30.4,70.4 A6.4,6.4 0 0 1 43.2,70.4 V75.4 A1.6,1.6 0 0 1 41.6,77 H32 A1.6,1.6 0 0 1 30.4,75.4 Z M32.1,57.5 A4.7,4.7 0 1 1 41.5,57.5 A4.7,4.7 0 1 1 32.1,57.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M64.8,70.4 A6.4,6.4 0 0 1 77.6,70.4 V75.4 A1.6,1.6 0 0 1 76,77 H66.4 A1.6,1.6 0 0 1 64.8,75.4 Z M66.5,57.5 A4.7,4.7 0 1 1 75.9,57.5 A4.7,4.7 0 1 1 66.5,57.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M45.6,67.4 A8.4,8.4 0 0 1 62.4,67.4 V75.4 A1.6,1.6 0 0 1 60.8,77 H47.2 A1.6,1.6 0 0 1 45.6,75.4 Z M48.2,51 A5.8,5.8 0 1 1 59.8,51 A5.8,5.8 0 1 1 48.2,51 Z" />
 </vector>

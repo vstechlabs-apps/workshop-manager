@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.vstechlabs.workshop"
+    namespace = "com.vstechlabs.crewroof"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.vstechlabs.workshop" // permanent once uploaded to Play
+        applicationId = "com.vstechlabs.crewroof" // permanent once uploaded to Play
         minSdk = 28 // ImageDecoder turns photos upright by itself
         targetSdk = 36
         versionCode = 1

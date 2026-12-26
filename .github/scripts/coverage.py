@@ -13,7 +13,7 @@ FLOOR = {}
 def main(path):
     lines = {}
     for p in ET.parse(path).getroot().iter("package"):
-        name = p.get("name").replace("com/vstechlabs/workshop", "").strip("/") or "app"
+        name = p.get("name").replace("com/vstechlabs/crewroof", "").strip("/") or "app"
         for f in p.iter("sourcefile"):
             c = next((c for c in f.findall("counter") if c.get("type") == "LINE"), None)
             if c is not None:

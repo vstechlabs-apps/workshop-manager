@@ -1,0 +1,264 @@
+package com.vstechlabs.crewroof
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.net.Uri
+import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.core.content.FileProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.IdlingPolicies
+import com.vstechlabs.crewroof.data.Backup
+import com.vstechlabs.crewroof.data.PHONE
+import com.vstechlabs.crewroof.data.Pictures
+import com.vstechlabs.crewroof.data.Prefs
+import com.vstechlabs.crewroof.data.Store
+import com.vstechlabs.crewroof.logic.*
+import com.vstechlabs.crewroof.ui.MainActivity
+import com.vstechlabs.crewroof.ui.SlipPaint
+import com.vstechlabs.crewroof.ui.SlipText
+import com.vstechlabs.crewroof.ui.WhatsNew
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.time.Duration
+import java.time.LocalDate
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
+
+/** Made-up people only: this repo is public. */
+private object Sample {
+    val today: LocalDate = LocalDate.now()
+    val t = today.toEpochDay()
+
+    fun shop(photos: List<Photo> = emptyList()): Shop {
+        var s = Book.setTrade(Shop(name = "Sample Engineering Works", phone = "00000 00000", photos = photos), Trade.WELDING)
+        for ((n, r, w) in listOf(Triple("Suresh", Role.WELDER, 1100L), Triple("Anil", Role.FABRICATOR, 1100L), Triple("Rajesh", Role.WELDER, 1000L), Triple("Shibu", Role.HELPER, 800L), Triple("Biju", Role.HELPER, 800L)))
+            s = Book.saveWorker(s, Worker(0, n, r, w * 100, 130_00), 1, t)
+        s = Book.saveSite(s, Site(0, "Thomas", Work.CAR_PORCH, "Aluva")); s = Book.saveSite(s, Site(0, "Joseph", Work.GATE, "Kalamassery", labourOnly = true)); s = Book.saveSite(s, Site(0, "Varghese", Work.SHED, done = true))
+        for (d in t - 12..t) {
+            s = Book.assign(s, listOf(1, 2, 4), d, 6, 1); s = Book.assign(s, listOf(3), d, 7, 1)
+            s = Book.setDay(s, Book.newDay(s, 5, d, listOf(Part(7, 240), Part(0, 240)))!!, 1)
+        }
+        s = Book.setDay(s, s.day(2, t)!!.let { it.copy(parts = listOf(Part(6, 480, 120))) }, 2); s = Book.assign(s, listOf(4), t, null, 3)
+        s = Book.addMoney(s, 1, MoneyKind.ADVANCE, t, t, 1000_00, "Diesel"); s = Book.addMoney(s, 4, MoneyKind.ADVANCE, t, t, 9000_00, ""); s = Book.addMoney(s, 3, MoneyKind.BONUS, t, t, 200_00, "")
+        return Book.payAll(s, listOf(1, 2), Week.of(today, s.payDay).before(), t)
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class ScreensTest {
+    @get:Rule(order = 0) val watchdog = Watchdog(150)
+    // Without this the screens' background work goes on in a wrong thread after a pause, which no phone does.
+    @get:Rule(order = 1) val rule = createEmptyComposeRule(StandardTestDispatcher())
+    private val app get() = RuntimeEnvironment.getApplication() as App
+    private lateinit var activity: MainActivity
+    private var scenario: ActivityScenario<MainActivity>? = null
+    private val shop get() = app.store.shop.value
+
+    /** Android remembers the folders of the first test's app for good; each test has an app of its own. */
+    @Before fun fresh() {
+        // A blinking cursor keeps Compose busy for ever, so the clock is moved by hand.
+        IdlingPolicies.setMasterPolicyTimeout(4, TimeUnit.SECONDS); rule.mainClock.autoAdvance = false
+        FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
+    }
+    @After fun close() { scenario?.close() }
+
+    private fun fill(s: Shop) { app.store.update { s }; app.store.settle() }
+    private fun launch() = ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java))
+    private fun start() { scenario = launch().also { s -> s.onActivity { activity = it } }; idle() }
+    private fun idle() = repeat(3) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)); rule.mainClock.advanceTimeBy(120) }
+    private fun until(what: String, ok: () -> Boolean) {
+        val end = System.currentTimeMillis() + 15_000
+        while (!ok()) { if (System.currentTimeMillis() > end) throw AssertionError("Waited in vain for: $what\nOn screen: ${onScreen()}"); idle(); Thread.sleep(5) }
+        idle()
+    }
+    private fun onScreen() = rule.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }).fetchSemanticsNodes().joinToString(" | ") { n -> n.config[SemanticsProperties.Text].joinToString() }
+    private fun nodes(t: String, part: Boolean = false) = rule.onAllNodesWithText(t, substring = part)
+    private fun see(t: String, part: Boolean = false) = until("\"$t\"") { nodes(t, part).fetchSemanticsNodes().isNotEmpty() }
+    private fun gone(t: String) = until("no \"$t\"") { nodes(t).fetchSemanticsNodes().isEmpty() }
+    /** Presses it wherever it is on the page: performScrollTo never ends while the clock is moved by hand. */
+    private fun SemanticsNodeInteraction.go() { performSemanticsAction(SemanticsActions.OnClick); idle() }
+    private fun tap(t: String, part: Boolean = false) { see(t, part); nodes(t, part).onFirst().go() }
+    private fun tapLast(t: String) { see(t); nodes(t).onLast().go() }
+    private fun icon(d: String) { until("the button \"$d\"") { rule.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; rule.onAllNodesWithContentDescription(d).onFirst().go() }
+    private fun type(label: String, t: String) { see(label); rule.onNode(hasSetTextAction() and hasText(label)).performTextReplacement(t); idle() }
+
+    /** Paints the screen as the phone would, checks that something is on it, and keeps the picture for a look. */
+    private fun paint(name: String) {
+        idle(); val v = activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
+        assertTrue("an empty screen", (0 until 900).map { b.getPixel(it % 30 * (b.width - 1) / 29, it / 30 * (b.height - 1) / 29) }.toSet().size > 4); keep(b, name)
+    }
+    private fun keep(b: Bitmap, name: String) { File("build/screens").mkdirs(); File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+
+    private fun jpeg(colour: Int, w: Int = 900, h: Int = 1200) = ByteArrayOutputStream().also { o -> Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(colour) }.compress(Bitmap.CompressFormat.JPEG, 90, o) }.toByteArray()
+    private fun picked(name: String, bytes: ByteArray): Uri = Uri.parse("content://phone/$name").also { shadowOf(app.contentResolver).registerInputStreamSupplier(it) { ByteArrayInputStream(bytes) } }
+
+    // ---- a first week, from an empty app
+
+    @Test fun firstDay() {
+        start(); see("Start here"); paint("01-empty")
+        tap("Your business"); nodes("Save").onFirst().assertIsNotEnabled(); type("Business name", "Sample Works"); type("Phone number", "00-00x"); tap("Welding and fabrication"); tap("Save"); assertEquals(Trade.WELDING.roles, shop.roles); assertEquals("Sample Works" to "00-00", shop.name to shop.phone)
+        tap("Add a worker"); nodes("Save").onFirst().assertIsNotEnabled(); type("Name", "Biju"); tap("Helper"); type("Wage per day", "800"); type("Overtime per hour", "100"); paint("02-worker-form"); tap("Save")
+        assertEquals(Worker(1, "Biju", Role.HELPER, 800_00, 100_00), shop.workers.single()); see("Not marked yet: 1")
+        tap("Sites"); see("No running sites"); icon("Add a site"); type("Client", "Joseph"); type("Place", "Kalamassery"); tap("Grill"); tap("Labour only"); tap("Save"); see("Joseph · Grill")
+        tap("Today"); tap("Biju"); see("Where?"); paint("03-choose-place"); tap("Joseph · Grill"); gone("Not marked yet: 1")
+        assertEquals(listOf(Part(2, 480)), shop.day(1, Sample.t)!!.parts)
+        tap("Biju"); see("Full day"); icon("More: Overtime"); icon("More: Overtime"); see("₹900"); tap("Also worked at another place"); paint("04-day"); assertEquals(listOf(Part(2, 240, 60), Part(0, 240)), shop.day(1, Sample.t)!!.parts)
+        icon("Less: Hours"); icon("More: Hours"); icon("Remove"); tap("Half day"); tap("Absent"); see("Absent"); tap("Full day"); type("Wage per day", "850"); see("₹850"); assertEquals(850_00L, shop.day(1, Sample.t)!!.wage); assertEquals(800_00L, shop.worker(1)!!.wage)
+        tap("Clear this day"); see("Not marked yet: 1"); assertTrue(shop.days.isEmpty())
+        icon("Earlier"); gone("Pay day"); icon("Later"); tap("Biju"); tapLast("Absent"); assertTrue(shop.day(1, Sample.t)!!.absent)
+    }
+
+    @Test fun payDay() {
+        fill(Sample.shop()); start(); paint("05-today"); tap("Pay"); see("Left to pay"); paint("06-pay")
+        val week = Week.of(Sample.today, shop.payDay); val due = Pay.slips(shop, week).filter { it.due > 0 }
+        tap("Rajesh"); see("Send payslip"); paint("07-slip"); tap("Send payslip"); until("the share sheet") { shadowOf(activity).nextStartedActivity?.action == Intent.ACTION_CHOOSER }
+        // Robolectric has no PDF maker, so here the app must say that it didn't work. The release check makes a real one.
+        tap("PDF"); until("the toast") { ShadowToast.getTextOfLatestToast() == "It could not be shared" }
+        tap("English"); assertEquals("en", app.prefs.settings.value.slipLanguage); tap("Other amount"); see("Not paid out yet"); type("Amount", "100"); tap("Save"); assertEquals(100_00L, Pay.slip(shop, shop.worker(3)!!, week).paid)
+        tap("+ Bonus"); type("Amount", "50"); type("Note (optional)", "Onam"); tap("Save"); see("Bonus · ₹50"); icon("Remove"); see("The change stays in the history"); tapLast("Remove")
+        tap("Paid ₹", part = true); tap("Yes, paid"); see("Paid · ₹100"); assertEquals(0L, Pay.slip(shop, shop.worker(3)!!, week).due); icon("Back")
+        tap("Mark ", part = true); see("Paid ₹", part = true); tap("Yes, paid"); until("nothing left") { Pay.slips(shop, week).all { it.due == 0L } }; assertEquals(due.size, shop.money.filter { it.kind == MoneyKind.PAID && it.forDay == week.dates.last }.map { it.worker }.toSet().size)
+        see("To cut next week"); paint("08-paid"); icon("Earlier"); see("Paid"); icon("Later")
+    }
+
+    @Test fun advance() {
+        fill(Sample.shop()); start(); tap("Cash advance"); nodes("Save").onFirst().assertIsNotEnabled(); tap("Anil"); type("Amount", "15000x"); see("₹15,000"); see("More than is earned so far", part = true); paint("09-advance"); tap("Save")
+        assertEquals(15000_00L, shop.money.last().amount); see("Cash advance")
+    }
+
+    @Test fun workersAndSites() {
+        fill(Sample.shop()); start(); tap("Workers"); paint("10-workers"); tap("Rajesh"); see("Not paid out yet"); icon("Earlier"); icon("Later"); paint("11-worker"); icon("Edit"); type("Wage per day", "1200"); see("Use the new rate"); tap("This whole week"); tap("Save")
+        assertEquals(1200_00L, shop.day(3, Sample.t)!!.wage); assertEquals(1000_00L, shop.day(3, Sample.t - 12)!!.wage); icon("Edit"); tap("Left"); tap("Save"); icon("Back"); see("Left")
+        icon("Add a worker"); type("Name", "Extra"); type("Wage per day", "1"); tap("Save"); tap("Extra"); icon("Edit"); tap("Delete"); tapLast("Delete"); gone("Extra")
+        tap("Sites"); paint("12-sites"); tap("Thomas · Car porch"); see("Labour cost so far"); paint("13-site"); tap("Mark as finished"); see("Open again"); tap("Open again"); icon("Edit"); type("Note (optional)", "Second floor"); tap("Save"); see("Second floor"); icon("Back"); tap("Finished"); tap("Varghese · Shed"); icon("Edit"); tap("Delete"); tapLast("Delete"); assertEquals(2, shop.sites.size)
+    }
+
+    @Test fun ownLists() {
+        start(); icon("Settings"); tap("Jobs and kinds of work"); type("New job", "Tile layer"); icon("Add: New job"); type("New kind of work", "Bathroom"); icon("Add: New kind of work"); assertEquals("Tile layer" to "Bathroom", shop.roles.last() to shop.works.last()); paint("19-lists")
+        icon("Remove Helper"); assertEquals(listOf(Role.WORKER, "Tile layer"), shop.roles); icon("Back"); icon("Back"); tap("Add a worker"); type("Name", "Manu"); tap("Tile layer"); type("Wage per day", "900"); tap("Save"); assertEquals("Tile layer", shop.workers.single().role)
+        tap("Workers"); see("Tile layer"); app.store.update { it.copy(roles = listOf(Role.WORKER)) }; tap("Manu"); icon("Edit"); see("Tile layer")
+    }
+
+    @Test fun everyBuiltInEntryHasItsWords() { for (e in Trade.entries.flatMap { it.roles + it.works }) assertTrue(e, e in com.vstechlabs.crewroof.ui.WORDS) }
+
+    // ---- photos
+
+    @Test fun galleryFromPickToShare() {
+        app.store.update { Book.setTrade(it.copy(name = "Sample Works", phone = "000"), Trade.WELDING) }; start(); tap("Gallery"); see("Add photos of finished work", part = true); icon("Add photos")
+        val asked = shadowOf(activity).nextStartedActivityForResult
+        val uris = listOf(picked("a", jpeg(0xFF8899AA.toInt())), picked("b", jpeg(0xFFAA8866.toInt(), 3000, 1500)), picked("broken", ByteArray(9)))
+        val data = Intent().apply { clipData = android.content.ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) } } }
+        shadowOf(activity).receiveResult(asked.intent, Activity.RESULT_OK, data); idle()
+        see("Add photos: 3"); tap("Railing"); type("What it shows (optional)", "SS railing"); tap("Save"); until("both photos") { shop.photos.size == 2 }; see("SS railing"); until("the toast") { ShadowToast.getTextOfLatestToast() == "Photos that could not be added: 1" }
+        val wide = shop.photos[1].let { BitmapFactory.decodeFile(Pictures.file(app, it.file).path) }; assertEquals("made smaller", 2048 to 1024, wide.width to wide.height)
+        type("Search", "gate"); see("Nothing found"); type("Search", "ss"); tap("Railing 2"); icon("Choose SS railing"); see("Share 1"); tapLast("SS railing"); tap("Share ", part = true); until("the share sheet") { shadowOf(activity).nextStartedActivity?.action == Intent.ACTION_CHOOSER }; paint("14-gallery")
+        val sent = BitmapFactory.decodeFile(File(app.cacheDir, "share/work-1.jpg").path); assertTrue("the shop's name is under the photo", sent.height > 1024 && sent.height != 1200); keep(sent, "15-shared")
+        tap("Business name and number under the photos"); assertFalse(app.prefs.settings.value.stamp); icon("Cancel")
+        tap("SS railing"); icon("Edit"); type("What it shows (optional)", "Steel railing"); tap("Gate"); tap("Save"); see("Steel railing"); icon("Back"); tap("All"); icon("Choose Steel railing"); icon("Delete"); tapLast("Delete"); until("one left") { shop.photos.size == 1 }; assertEquals(1, Pictures.dir(app).listFiles()!!.size)
+    }
+
+    // ---- records
+
+    @Test fun recordsAreStillThereAfterClosing() {
+        fill(Sample.shop()); assertEquals(shop, Store(app).shop.value); app.prefs.update { it.copy(dark = "DARK", language = "ml", stamp = false, backup = 7) }; assertEquals(app.prefs.settings.value, Prefs(app).settings.value)
+    }
+
+    @Test fun damagedRecordsAreKeptAndReported() {
+        File(app.filesDir, "shop.txt").writeText("CREWROOF\t1\nS\tcut"); app.store = Store(app); assertTrue(app.store.damaged); start(); see("could not be read", part = true); assertTrue(app.filesDir.list()!!.any { it.startsWith("shop-damaged") }); tap("Settings"); see("Records")
+    }
+
+    @Test fun fullPhoneIsReported() {
+        app.store.shop; File(app.filesDir, "shop.txt.new").mkdirs(); File(app.filesDir, "shop.txt.new/x").writeText("x"); app.store.update { it.copy(name = "A") }; app.store.settle()
+        if (app.store.failed.value) { start(); see("could not be saved", part = true); File(app.filesDir, "shop.txt.new").deleteRecursively(); tap("Try again"); app.store.settle(); assertFalse(app.store.failed.value) }
+        assertEquals("A", shop.name)
+    }
+
+    @Test fun backupAndRestore() = runBlocking {
+        val file = Pictures.add(app, picked("a", jpeg(0xFF8899AA.toInt())))!!
+        fill(Sample.shop(listOf(Photo(file, Work.GATE, "Sliding", 1)))); val before = shop
+        val zip = ByteArrayOutputStream(); val to = Uri.parse("content://files/b.zip"); shadowOf(app.contentResolver).registerOutputStream(to, zip)
+        assertTrue(Backup.save(app, to)); assertTrue(app.prefs.settings.value.backup > 0)
+        val other = Pictures.add(app, picked("c", jpeg(0)))!!; fill(Shop(name = "Other", photos = listOf(Photo(other, Work.GRILL, "", 1)))); Pictures.delete(app, listOf(file))
+        val from = picked("b.zip", zip.toByteArray()); val found = Backup.open(app, from); assertEquals(before, found); assertEquals("nothing changed yet", "Other", shop.name)
+        assertTrue(Backup.apply(app, found!!)); assertEquals(before, shop); assertEquals(listOf(file), Pictures.dir(app).list()!!.toList()); assertEquals(before, Store(app).shop.value)
+        for (n in listOf(0, 10, zip.size() / 2)) assertNull("cut at $n", Backup.open(app, picked("cut$n", zip.toByteArray().copyOf(n))))
+        val bad = ByteArrayOutputStream(); java.util.zip.ZipOutputStream(bad).use { z -> for ((n, c) in listOf("photos/../../evil.jpg" to "x", "records.txt" to Codec.encode(Shop()))) { z.putNextEntry(java.util.zip.ZipEntry(n)); z.write(c.toByteArray()) } }
+        assertEquals(Shop(), Backup.open(app, picked("bad", bad.toByteArray()))); assertFalse(File(app.cacheDir, "evil.jpg").exists() || File(app.filesDir, "evil.jpg").exists())
+        Unit
+    }
+
+    @Test fun restoreFromSettings() {
+        fill(Sample.shop()); val zip = ByteArrayOutputStream(); val to = Uri.parse("content://files/b.zip"); shadowOf(app.contentResolver).registerOutputStream(to, zip)
+        start(); icon("Settings"); paint("16-settings"); tap("Back up"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(to)) }; until("the toast") { ShadowToast.getTextOfLatestToast() == "Backup saved" }
+        val before = shop; app.store.update { Shop() }
+        tap("Restore"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("bad", ByteArray(4)))) }; until("the toast") { ShadowToast.getTextOfLatestToast() == "This isn't a complete CrewRoof backup" }
+        tap("Restore"); shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("b", zip.toByteArray()))) }; see("Replace everything in the app?"); see("Workers: 5", part = true); tapLast("Restore"); until("the records") { shop == before }
+        tap("History of changes"); see("Anil · ", part = true); paint("17-history"); icon("Back"); tap("Fri"); assertEquals(java.time.DayOfWeek.FRIDAY, shop.payDay); icon("Less: A full day is"); assertEquals(450, shop.full)
+        for (t in listOf("Tips and features", "What's new", "Is my data safe?", "Open source licences")) { tap(t); see("Close"); tap("Close") }
+        tap("Contact"); assertTrue(shadowOf(activity).nextStartedActivity.dataString!!.startsWith("mailto:vstechlabs.apps@gmail.com")); tap("Check for updates"); tap("Open Google Play"); assertEquals("market://details?id=${app.packageName}", shadowOf(activity).nextStartedActivity.dataString)
+        for (p in Palette.entries.map { it.name[0] + it.name.drop(1).lowercase() } + "Phone") tap(p); assertEquals(PHONE, app.prefs.settings.value.theme); tap("Dark"); tap("മലയാളം"); assertEquals("ml", app.prefs.settings.value.language)
+    }
+
+    // ---- the payslip
+
+    @Test fun payslipInBothLanguages() {
+        val s = Sample.shop(); val week = Week.of(Sample.today, s.payDay)
+        for (lang in listOf("en", "ml")) for (w in listOf(2L, 4L)) {
+            val t = SlipText.of(SlipText.inLanguage(app, lang), s, Pay.slip(s, s.worker(w)!!, week)); assertEquals(if (lang == "en") "Payslip" else "ശമ്പള സ്ലിപ്പ്", t.title); assertTrue(t.describe().contains("₹"))
+            keep(SlipPaint.bitmap(t), "18-slip-$lang-$w"); val pdf = ByteArrayOutputStream(); runCatching { SlipPaint.pdf(t, pdf) }
+        }
+    }
+
+    // ---- everything that can be pressed
+
+    @Test fun pressEverything() { fill(Sample.shop()); Walk(rule) { launch() }.use { w -> val n = w.run(600); println("Pressed $n different things; forms: ${w.forms}"); assertTrue("only $n: ${w.path.takeLast(20)}", n > 120) } }
+
+    @Test @Config(qualifiers = "w360dp-h640dp") fun smallPhoneLargeTextMalayalam() { RuntimeEnvironment.setFontScale(1.4f); fill(Sample.shop()); app.prefs.update { it.copy(language = "ml", dark = "DARK") }; Walk(rule) { launch() }.use { assertTrue(it.run(250) > 60) } }
+
+    @Test @Config(qualifiers = "w360dp-h740dp") fun malayalamPictures() {
+        fill(Sample.shop()); app.prefs.update { it.copy(language = "ml") }; start(); paint("20-ml-today")
+        for ((i, t) in listOf("ശമ്പളം", "സൈറ്റുകൾ", "ജോലിക്കാർ").withIndex()) { tapLast(t); paint("2${i + 1}-ml") }
+    }
+
+    // ---- starting
+
+    @Test fun whatsNewAndCrashReport() {
+        assertTrue(WhatsNew.since(0).isEmpty()); assertEquals(WhatsNew.HISTORY.size, WhatsNew.since(-1).size); assertEquals(WhatsNew.HISTORY.map { it.code }.sortedDescending(), WhatsNew.HISTORY.map { it.code }); assertEquals(BuildConfig.VERSION_CODE, WhatsNew.HISTORY[0].code)
+        app.prefs.whatsNewSeen = -1; start(); see(WhatsNew.HISTORY[0].name); tap("OK"); scenario!!.close()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        try { Thread.setDefaultUncaughtExceptionHandler { _, _ -> }; CrashLog.install(app); Thread.getDefaultUncaughtExceptionHandler()!!.uncaughtException(Thread.currentThread(), IllegalStateException("boom")) } finally { Thread.setDefaultUncaughtExceptionHandler(before) }
+        assertTrue("boom" in CrashLog.read(app)!!); start(); see("CrewRoof stopped last time"); tap("Copy details"); assertNull(CrashLog.read(app))
+    }
+}

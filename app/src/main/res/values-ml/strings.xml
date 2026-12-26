@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Crewbook</string>
+    <string name="app_name">CrewRoof</string>
     <string name="today">ഇന്ന്</string>
     <string name="pay">ശമ്പളം</string>
     <string name="sites">സൈറ്റുകൾ</string>
@@ -42,7 +42,7 @@
     <string name="tap_to_change">സമയം, ഓവർടൈം, സ്ഥലം എന്നിവ മാറ്റാൻ പേരിൽ തൊടുക</string>
     <string name="give_advance">അഡ്വാൻസ് കൊടുക്കുക</string>
     <string name="start_here">ഇവിടെ തുടങ്ങാം</string>
-    <string name="shop_name">ഷോപ്പിന്റെ പേര്</string>
+    <string name="shop_name">സ്ഥാപനത്തിന്റെ പേര്</string>
     <string name="shop_name_note">ശമ്പള സ്ലിപ്പിലും അയയ്ക്കുന്ന ഫോട്ടോയിലും കാണിക്കും</string>
     <string name="add_worker">ജോലിക്കാരനെ ചേർക്കുക</string>
     <string name="add_worker_note">പേര്, ദിവസക്കൂലി, ഓവർടൈം നിരക്ക്</string>
@@ -129,6 +129,23 @@
     <string name="client">കസ്റ്റമർ</string>
     <string name="place">സ്ഥലം</string>
     <string name="work">പണി</string>
+    <string name="role_worker">ജോലിക്കാരൻ</string>
+    <string name="business_note">പേര്, ഫോൺ, പണിയുടെ തരം</string>
+    <string name="trade">എന്ത് പണിയാണ് ചെയ്യുന്നത്?</string>
+    <string name="trade_note">ജോലികളുടെയും പണികളുടെയും ലിസ്റ്റ് ഇതനുസരിച്ച് വരും. പിന്നീട് സെറ്റിംഗ്സിൽ മാറ്റാം.</string>
+    <string name="trade_welding">വെൽഡിംഗ്, ഫാബ്രിക്കേഷൻ</string>
+    <string name="trade_other">മറ്റ് പണികൾ</string>
+    <string name="lists">ജോലികളും പണികളും</string>
+    <string name="lists_note">സ്വന്തമായി ചേർക്കാം, വേണ്ടാത്തത് ഒഴിവാക്കാം</string>
+    <string name="lists_keep">ഇവിടെ നിന്ന് ഒഴിവാക്കിയാലും ജോലിക്കാർ, സൈറ്റുകൾ, ഫോട്ടോകൾ എന്നിവയിൽ ഉള്ളത് മാറില്ല</string>
+    <string name="list_roles">ജോലിക്കാരുടെ ജോലി</string>
+    <string name="list_works">പണിയുടെ തരം</string>
+    <string name="new_role">പുതിയ ജോലി</string>
+    <string name="new_work">പുതിയ തരം പണി</string>
+    <string name="add_name">ചേർക്കുക: %1$s</string>
+    <string name="remove_name">%1$s ഒഴിവാക്കുക</string>
+    <string name="work_new">പുതിയ പണി</string>
+    <string name="work_repair">റിപ്പയർ</string>
     <string name="work_gate">ഗേറ്റ്</string>
     <string name="work_grill">ഗ്രിൽ</string>
     <string name="work_car_porch">കാർ പോർച്ച്</string>
@@ -142,7 +159,7 @@
     <string name="search">തിരയുക</string>
     <string name="nothing_found">ഒന്നും കണ്ടെത്തിയില്ല</string>
     <string name="share_n">%1$d എണ്ണം അയയ്ക്കുക</string>
-    <string name="stamp">ഫോട്ടോയ്ക്ക് താഴെ ഷോപ്പിന്റെ പേരും നമ്പറും</string>
+    <string name="stamp">ഫോട്ടോയ്ക്ക് താഴെ സ്ഥാപനത്തിന്റെ പേരും നമ്പറും</string>
     <string name="photos_private">കസ്റ്റമറുടെ പേര് ഫോട്ടോയുടെ കൂടെ പോകില്ല</string>
     <string name="photos_copied">ലൊക്കേഷൻ ഇല്ലാത്ത *പകർപ്പ്* മാത്രമാണ് ആപ്പിൽ സൂക്ഷിക്കുന്നത്</string>
     <string name="delete_photos">ഫോട്ടോകൾ ഡിലീറ്റ് ചെയ്യണോ: %1$d?</string>
@@ -153,7 +170,7 @@
     <string name="adding">ചേർക്കുന്നു: %1$d / %2$d</string>
     <string name="photos_bad">ചേർക്കാൻ കഴിയാത്ത ഫോട്ടോകൾ: %1$d</string>
     <string name="settings">സെറ്റിംഗ്സ്</string>
-    <string name="the_shop">ഷോപ്പ്</string>
+    <string name="the_shop">നിങ്ങളുടെ സ്ഥാപനം</string>
     <string name="phone_number">ഫോൺ നമ്പർ</string>
     <string name="phone_note">ശമ്പള സ്ലിപ്പിലും ഫോട്ടോയിലും കാണിക്കും</string>
     <string name="pay_day">ശമ്പള ദിവസം</string>
@@ -169,7 +186,7 @@
     <string name="backup_failed">ബാക്കപ്പ് സേവ് ചെയ്യാനായില്ല</string>
     <string name="restore">തിരികെ എടുക്കുക</string>
     <string name="restore_note">ബാക്കപ്പ് ഫയലിൽ നിന്ന് കണക്കുകൾ തിരികെ കൊണ്ടുവരും</string>
-    <string name="restore_bad">ഇത് പൂർണ്ണമായ Crewbook ബാക്കപ്പ് അല്ല</string>
+    <string name="restore_bad">ഇത് പൂർണ്ണമായ CrewRoof ബാക്കപ്പ് അല്ല</string>
     <string name="restore_sure">ആപ്പിലുള്ളതെല്ലാം മാറ്റി പകരം ഇത് വയ്ക്കണോ?</string>
     <string name="restore_has">ജോലിക്കാർ: %1$d\nസൈറ്റുകൾ: %2$d\nഫോട്ടോകൾ: %3$d\nഅവസാന ദിവസം: %4$s\n\nഇപ്പോൾ ആപ്പിലുള്ളത് നഷ്ടപ്പെടും.</string>
     <string name="restore_done">ബാക്കപ്പ് തിരികെ എടുത്തു</string>
@@ -207,13 +224,14 @@
     <string name="open_play">Google Play തുറക്കുക</string>
     <string name="opens_play">Google Play തുറക്കും</string>
     <string name="no_play">ഈ ഫോണിൽ Google Play ഇല്ല</string>
-    <string name="rate">Crewbook-ന് റേറ്റിംഗ് കൊടുക്കുക</string>
+    <string name="rate">CrewRoof-ന് റേറ്റിംഗ് കൊടുക്കുക</string>
     <string name="feedback">അഭിപ്രായം അയയ്ക്കുക</string>
     <string name="licences">ഓപ്പൺ സോഴ്സ് ലൈസൻസുകൾ</string>
-    <string name="crash_title">കഴിഞ്ഞ തവണ Crewbook നിന്നുപോയി</string>
+    <string name="crash_title">കഴിഞ്ഞ തവണ CrewRoof നിന്നുപോയി</string>
     <string name="crash_text">വിവരങ്ങൾ പകർത്തി ഞങ്ങൾക്ക് അയയ്ക്കാം. അതിൽ പേരുകളോ തുകകളോ ഇല്ല.</string>
     <string name="crash_copy">വിവരങ്ങൾ പകർത്തുക</string>
     <string-array name="tips">
+        <item>ഏത് പണിക്കും|*സെറ്റിംഗ്സ് → ജോലികളും പണികളും* എന്നതിൽ ലിസ്റ്റ് മാറ്റാം</item>
         <item>എല്ലാവരെയും ഒരുമിച്ച്|*പേരുകളിൽ* തൊട്ട് *സ്ഥലം* തിരഞ്ഞെടുക്കുക. അല്ലെങ്കിൽ കഴിഞ്ഞ ദിവസം *പോലെ തന്നെ* എന്നത് ഉപയോഗിക്കുക.</item>
         <item>ഒരു ദിവസം രണ്ട് സൈറ്റ്|പേരിൽ തൊട്ട് *മറ്റൊരു സ്ഥലത്തും ജോലി ചെയ്തു* എന്നത് അമർത്തുക</item>
         <item>ഒരു ദിവസത്തേക്ക് വേറെ കൂലി|പേരിൽ തൊട്ട് താഴെ തുക എഴുതുക</item>

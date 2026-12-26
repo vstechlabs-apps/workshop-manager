@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Crewbook</string>
+    <string name="app_name">CrewRoof</string>
     <string name="today">Today</string>
     <string name="pay">Pay</string>
     <string name="sites">Sites</string>
@@ -42,7 +42,7 @@
     <string name="tap_to_change">Tap a name to change hours, overtime or place</string>
     <string name="give_advance">Cash advance</string>
     <string name="start_here">Start here</string>
-    <string name="shop_name">Name of the shop</string>
+    <string name="shop_name">Business name</string>
     <string name="shop_name_note">Shown on payslips and shared photos</string>
     <string name="add_worker">Add a worker</string>
     <string name="add_worker_note">Name, day wage and overtime rate</string>
@@ -129,6 +129,23 @@
     <string name="client">Client</string>
     <string name="place">Place</string>
     <string name="work">Work</string>
+    <string name="role_worker">Worker</string>
+    <string name="business_note">Name, phone and kind of work</string>
+    <string name="trade">What does the business do?</string>
+    <string name="trade_note">This fills the lists of jobs and kinds of work. You can change them later in Settings.</string>
+    <string name="trade_welding">Welding and fabrication</string>
+    <string name="trade_other">Other trade</string>
+    <string name="lists">Jobs and kinds of work</string>
+    <string name="lists_note">Add your own or remove what you don\'t need</string>
+    <string name="lists_keep">Workers, sites and photos keep what they have when you remove an entry here</string>
+    <string name="list_roles">Jobs of workers</string>
+    <string name="list_works">Kinds of work</string>
+    <string name="new_role">New job</string>
+    <string name="new_work">New kind of work</string>
+    <string name="add_name">Add: %1$s</string>
+    <string name="remove_name">Remove %1$s</string>
+    <string name="work_new">New work</string>
+    <string name="work_repair">Repair</string>
     <string name="work_gate">Gate</string>
     <string name="work_grill">Grill</string>
     <string name="work_car_porch">Car porch</string>
@@ -142,7 +159,7 @@
     <string name="search">Search</string>
     <string name="nothing_found">Nothing found</string>
     <string name="share_n">Share %1$d</string>
-    <string name="stamp">Shop name and number under the photos</string>
+    <string name="stamp">Business name and number under the photos</string>
     <string name="photos_private">Client names never go with the photos</string>
     <string name="photos_copied">The app keeps *its own copy*, without the location</string>
     <string name="delete_photos">Delete photos: %1$d?</string>
@@ -153,7 +170,7 @@
     <string name="adding">Adding %1$d of %2$d</string>
     <string name="photos_bad">Photos that could not be added: %1$d</string>
     <string name="settings">Settings</string>
-    <string name="the_shop">The shop</string>
+    <string name="the_shop">Your business</string>
     <string name="phone_number">Phone number</string>
     <string name="phone_note">Shown on payslips and shared photos</string>
     <string name="pay_day">Pay day</string>
@@ -169,7 +186,7 @@
     <string name="backup_failed">The backup could not be saved</string>
     <string name="restore">Restore</string>
     <string name="restore_note">Brings back a backup file</string>
-    <string name="restore_bad">This isn\'t a complete Crewbook backup</string>
+    <string name="restore_bad">This isn\'t a complete CrewRoof backup</string>
     <string name="restore_sure">Replace everything in the app?</string>
     <string name="restore_has">Workers: %1$d\nSites: %2$d\nPhotos: %3$d\nLast day: %4$s\n\nWhat is in the app now will be gone.</string>
     <string name="restore_done">Backup restored</string>
@@ -207,13 +224,14 @@
     <string name="open_play">Open Google Play</string>
     <string name="opens_play">Opens Google Play</string>
     <string name="no_play">Google Play isn\'t available on this phone</string>
-    <string name="rate">Rate Crewbook</string>
+    <string name="rate">Rate CrewRoof</string>
     <string name="feedback">Send feedback</string>
     <string name="licences">Open source licences</string>
-    <string name="crash_title">Crewbook stopped last time</string>
+    <string name="crash_title">CrewRoof stopped last time</string>
     <string name="crash_text">You can copy the details and send them to us. They hold no names and no amounts.</string>
     <string name="crash_copy">Copy details</string>
     <string-array name="tips">
+        <item>Any trade|Change jobs and kinds of work in *Settings → Jobs and kinds of work*</item>
         <item>Whole crew at once|Tap the *names*, then the *place*. Or use *Same as* the last work day.</item>
         <item>Two sites in one day|Tap the name, then *Also worked at another place*</item>
         <item>Another wage for one day|Tap the name and type it at the bottom</item>
