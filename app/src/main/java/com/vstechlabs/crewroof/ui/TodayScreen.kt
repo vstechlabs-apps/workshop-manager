@@ -143,6 +143,7 @@ private fun Notices(app: App, shop: Shop, now: Long, nav: Nav) {
     val failed by app.store.failed.collectAsStateWithLifecycle()
     val settings by app.prefs.settings.collectAsStateWithLifecycle()
     if (failed) Warning(stringResource(R.string.not_saved), stringResource(R.string.try_again)) { app.store.retry() }
+    if (settings.autoFailed) Warning(stringResource(R.string.auto_failed), stringResource(R.string.settings), nav::settings)
     if (app.store.damaged && shop.workers.isEmpty()) Warning(stringResource(R.string.damaged), stringResource(R.string.settings), nav::settings)
     if (shop.workers.isEmpty()) Column {
         SectionLabel(stringResource(R.string.start_here))

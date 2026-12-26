@@ -239,7 +239,7 @@ class OfficeTest {
         s = Office.save(s, s.paper(id)!!.copy(gst = 18)); s = Office.accept(s, id); val site = s.sites.last(); assertEquals(site.id, s.paper(id)!!.site); assertEquals(92360_00L, site.price); assertFalse("no rent on a quotation", site.rent); assertEquals("only once", s, Office.accept(s, id)); assertEquals(s, Office.accept(s, 999))
         s = Office.addSpend(s, Spend(0, site.id, SpendKind.MATERIAL, day(21), "Square tube", "14 lengths", 42800_00, false)); s = Office.addSpend(s, Spend(0, site.id, SpendKind.TRANSPORT, day(21), "Lorry", "", 1500_00, true)); s = Book.assign(s, listOf(1), day(21), site.id, NOW)
         s = Office.addReceipt(s, Receipt(0, site.id, day(20), 50000_00))
-        val before = Office.site(s, site.id, day(26)); assertEquals(1000_00L + 42800_00 + 1500_00, before.spent); assertEquals(93860_00L, before.income); assertEquals(93860_00L - before.spent, before.profit); assertEquals(93860_00L * 118 / 100 - 50000_00, before.balance)
+        val before = Office.site(s, site.id, day(26)); assertEquals(1000_00L + 42800_00 + 1500_00, before.spent); assertEquals(93860_00L, before.income); assertEquals(93860_00L - before.spent, before.profit); assertEquals(110755_00L - 50000_00, before.balance)
         val bill = Office.bill(s, site.id, day(26), words)!!; assertEquals(quote.items.size + 1, bill.items.size); assertEquals(18, bill.gst); assertEquals("Lorry", bill.items.last().name)
         s = Office.save(s, bill); assertEquals("bills have their own numbers", 1L, s.papers.last().number); assertEquals("the bill changes nothing", before, Office.site(s, site.id, day(26)))
         s = Book.saveSite(s, s.site(site.id)!!.copy(price = 95000_00)); assertEquals("a new price replaces the quotation's lines", listOf(95000_00L, 1500_00L), Office.bill(s, site.id, day(26), words)!!.items.map(Office::amount))
@@ -259,6 +259,38 @@ class OfficeTest {
             val flipped = Book.saveSite(s, s.site(id)!!.let { it.copy(rent = !it.rent) }); assertEquals(if (id == 4L) 0L else 1600_00L, Office.site(flipped, id, day(24)).rent)
         }
         assertNull(Office.bill(base, 99, 0, words)); assertEquals(0L, Office.site(base, 99, 0).spent); assertTrue(Office.bill(base, 3, 0, words)!!.items.isEmpty())
+    }
+}
+
+class SummaryTest {
+    private val s = Office.addReceipt(Office.addSpend(Yard.move(Book.assign(BASE.copy(tools = listOf(Tool(20, "Scaffolding", hired = true, cost = 100_00)), nextId = 30), listOf(1), day(30, 11), 3, NOW), listOf(20), 3, day(28, 11)), Spend(0, 3, SpendKind.MATERIAL, day(2), "Tube", "", 500_00, false)), Receipt(0, 3, day(3), 3000_00))
+        .let { Book.assign(it, listOf(1, 2), day(1), 3, NOW) }.let { Book.addMoney(it, 2, MoneyKind.PAID, day(5), day(5), 800_00, "") }.let { Book.addMoney(it, 2, MoneyKind.BONUS, day(5), day(5), 9_00, "") }
+
+    @Test fun aMonthHoldsOnlyItsOwnDays() {
+        val dec = Office.period(s, day(1)..day(31), day(10)); assertEquals(1800_00L, dec.labour); assertEquals(500_00L, dec.materials); assertEquals("ten days of December", 1000_00L, dec.hire); assertEquals(3000_00L, dec.received); assertEquals(800_00L, dec.cash); assertEquals(-300_00L, dec.left)
+        val nov = Office.period(s, day(1, 11)..day(30, 11), day(10)); assertEquals(1000_00L to 300_00L, nov.labour to nov.hire); assertEquals("months add up", Office.period(s, day(1, 11)..day(31), day(10)).spent, nov.spent + dec.spent)
+        assertEquals(0L, Office.period(s, day(1, 1)..day(31, 1), day(10)).spent)
+    }
+
+    @Test fun duesAndFinishedJobs() {
+        val p = Book.saveSite(Book.saveSite(s, s.site(3)!!.copy(price = 10000_00)), s.site(4)!!.copy(price = 9000_00)); assertEquals(listOf(4L to 9000_00L, 3L to 7000_00L), Office.dues(p, day(10)).map { it.first.id to it.second })
+        assertFalse(Office.collectable(p, p.site(4)!!)); val done = Book.finish(p, 4, true, day(9)); assertTrue(Office.collectable(done, done.site(4)!!)); assertEquals(listOf(4L to 9000_00L), Office.finished(done, day(1)..day(31), day(10)).map { it.first.id to it.second }); assertTrue(Office.finished(done, day(1, 11)..day(30, 11), day(10)).isEmpty())
+        assertTrue("paid in full", Office.dues(Office.addReceipt(p, Receipt(0, 4, day(5), 9000_00)), day(10)).none { it.first.id == 4L })
+    }
+
+    @Test fun fullRupees() {
+        fun p(rate: Long) = Office.sum(Paper(0, PaperKind.BILL, 0, "", "", "", 0, listOf(Item("", Units.LUMP, "", 100, rate)), gst = 18))
+        assertEquals(102495_00L to 20L, p(86860_00).let { it.total to it.rounding }); assertEquals(118_00L to 0L, p(100_00).let { it.total to it.rounding }); assertEquals(-18L, p(101_00).rounding)
+        val r = Random(2); repeat(2000) { val x = p(r.nextInt(9_000_000).toLong()); assertEquals(0L, x.total % 100); assertTrue(Math.abs(x.rounding) <= 50); assertEquals(x.total, x.taxable + 2 * x.halfTax + x.rounding) }
+    }
+
+    @Test fun numbersForWhatsapp() {
+        for ((t, n) in listOf("98765 43210" to "919876543210", "098765-43210" to "919876543210", "+91 98765 43210" to "919876543210", "919876543210" to "919876543210", "+971 50 123 4567" to "971501234567", "12345" to null, "" to null, "+1" to null)) assertEquals(t, n, Office.whatsapp(t))
+    }
+
+    @Test fun automaticCopies() {
+        val names = (1..5).map { AutoNames.name(LocalDate.of(2026, 12, it)) } + listOf("mine.zip", "crewroof-2026-12-01.zip")
+        assertEquals("crewroof-auto-2026-12-05.zip", AutoNames.newest(names)[0]); assertEquals(listOf("crewroof-auto-2026-12-02.zip", "crewroof-auto-2026-12-01.zip"), AutoNames.old(names)); assertTrue(AutoNames.old(names.take(3)).isEmpty())
     }
 }
 
@@ -345,6 +377,9 @@ class CodecTest {
     @Test fun recordsOf010() {
         val old = "CREWROOF\t1\nS\tShop\t000\tSATURDAY\t480\t9\tWELDING\t@WELDER\\n@HELPER\t@GATE\nW\t1\tA\t@WELDER\t100000\t13000\t1\nP\t2\tT\t@GATE\tAluva\t\t0\t0\nP\t3\tJ\t@GATE\t\t\t1\t1\nD\t1\t20000\t100000\t13000\t480\t2:480:0\nM\t4\t1\tADVANCE\t20000\t20000\t500\t\nG\ta-1.jpg\t@GATE\tx\t5\nC\t1\t1\t20000\tDAY\ta\tb\nE\t8\n"
         val s = Codec.decode(old)!!; assertEquals(listOf(false, true), s.sites.map { it.rent }); assertTrue(s.useTools && s.usePapers); assertEquals(1000_00L, Pay.of(s.days.single())); assertEquals(s, Codec.decode(Codec.encode(s)))
+        // 0.2.0 had no phone number of the client.
+        val new = Codec.encode(BASE); assertEquals(BASE, Codec.decode(new.lines().joinToString("\n") { if (it.startsWith("P\t")) it.substringBeforeLast("\t") else it }))
+        val phone = BASE.copy(sites = listOf(BASE.sites[0].copy(phone = "+91 0"))); assertEquals(phone, Codec.decode(Codec.encode(phone)))
     }
 
     @Test fun years() {

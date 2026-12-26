@@ -2,9 +2,6 @@ package com.vstechlabs.crewroof.ui
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +32,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.vstechlabs.crewroof.App
 import com.vstechlabs.crewroof.R
@@ -132,6 +130,7 @@ fun SiteScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modif
                 x.clientTotal?.let { Pair2(stringResource(R.string.client_total), Rupee.text(it)) }
                 Pair2(stringResource(R.string.received), Rupee.text(x.received))
                 x.balance?.let { Pair2(stringResource(if (it < 0) R.string.paid_too_much else R.string.balance_due), Rupee.text(Math.abs(it)), strong = true, color = if (it > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface) }
+                if ((x.balance ?: 0) > 0) { val text = reminder(app, shop, s, x.balance ?: 0); SoftButton(stringResource(R.string.remind), Modifier.fillMaxWidth()) { Links.message(ctx, s.phone, text) } }
                 SoftButton("+ " + stringResource(R.string.client_payment), Modifier.fillMaxWidth()) { nav.receipt(id) }
             }
 
@@ -193,6 +192,7 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
     val old = shop.site(id)
     var client by rememberSaveable { mutableStateOf(old?.client ?: "") }
     var place by rememberSaveable { mutableStateOf(old?.place ?: "") }
+    var phone by rememberSaveable { mutableStateOf(old?.phone ?: "") }
     var note by rememberSaveable { mutableStateOf(old?.note ?: "") }
     var work by rememberSaveable { mutableStateOf(old?.work ?: shop.works.first()) }
     var labour by rememberSaveable { mutableStateOf(old?.labourOnly ?: false) }
@@ -206,6 +206,7 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
             Panel {
                 Field(stringResource(R.string.client), client) { client = it }
                 Field(stringResource(R.string.place), place) { place = it }
+                Field(stringResource(R.string.client_phone), phone, type = KeyboardType.Phone, hint = stringResource(R.string.client_phone_hint)) { t -> phone = t.filter { it.isDigit() || it in "+ -" }.take(20) }
                 Field(stringResource(R.string.note), note, last = true) { note = it }
             }
             Panel {
@@ -224,7 +225,7 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
         }
         MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), client.isNotBlank()) {
             app.store.update {
-                Book.saveSite(it, (it.site(id) ?: Site(0, "", "")).copy(client = client.trim(), work = work, place = place.trim(), note = note.trim(), labourOnly = labour, price = Rupee.parse(price) ?: 0, rent = rent ?: labour))
+                Book.saveSite(it, (it.site(id) ?: Site(0, "", "")).copy(client = client.trim(), work = work, place = place.trim(), phone = phone.trim(), note = note.trim(), labourOnly = labour, price = Rupee.parse(price) ?: 0, rent = rent ?: labour))
             }
             nav.back()
         }
@@ -250,8 +251,8 @@ fun SpendForm(app: App, shop: Shop, site: Long, id: Long, today: LocalDate, modi
     /** A photo that was picked here but isn't saved with the record must not stay behind. */
     fun drop(name: String) { if (name.isNotEmpty() && name != old?.file) Pictures.delete(ctx, listOf(name)) }
     fun leave() { drop(file); nav.back() }
-    val pick = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
-        if (uri != null) { busy = true; scope.launch { val f = Pictures.add(ctx, uri); if (f == null) Toast.makeText(ctx, ctx.getString(R.string.photos_bad, 1), Toast.LENGTH_LONG).show() else { drop(file); file = f }; busy = false } }
+    val pick = rememberPhotoPick(1) { uris ->
+        uris.firstOrNull()?.let { uri -> busy = true; scope.launch { val f = Pictures.add(ctx, uri); if (f == null) Toast.makeText(ctx, ctx.getString(R.string.photos_bad, 1), Toast.LENGTH_LONG).show() else { drop(file); file = f }; busy = false } }
     }
     val paise = Rupee.parse(amount) ?: 0
     BackHandler { leave() }
@@ -269,7 +270,7 @@ fun SpendForm(app: App, shop: Shop, site: Long, id: Long, today: LocalDate, modi
             CardRow(stringResource(R.string.date), day(date).text(locale(), "EEEE, d MMMM"), { calendar = true }) { Line(Ic.DATE, 22.dp, MaterialTheme.colorScheme.primary) }
             if (file.isNotEmpty()) Picture(file, true, stringResource(R.string.bill_photo), Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 120.dp, max = 420.dp), ContentScale.Fit)
             Row(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) {
-                SoftButton(stringResource(if (file.isEmpty()) R.string.add_bill_photo else R.string.other_photo), Modifier.weight(1f), !busy) { pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+                SoftButton(stringResource(if (file.isEmpty()) R.string.add_bill_photo else R.string.other_photo), Modifier.weight(1f), !busy, pick)
                 if (file.isNotEmpty()) SoftButton(stringResource(R.string.remove), Modifier.weight(1f), !busy) { drop(file); file = "" }
             }
             if (old != null) TextButton({ sure = true }, Modifier.padding(horizontal = 16.dp)) { Text(stringResource(R.string.delete)) }

@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.vstechlabs.crewroof.BuildConfig
 import com.vstechlabs.crewroof.R
+import com.vstechlabs.crewroof.logic.Office
 
 const val CONTACT = "vstechlabs.apps@gmail.com"
 
@@ -25,6 +26,13 @@ object Links {
     fun mail(ctx: Context) {
         val subject = Uri.encode("${ctx.getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}")
         if (!open(ctx, Intent(Intent.ACTION_SENDTO, "mailto:$CONTACT?subject=$subject".toUri()))) Toast.makeText(ctx, CONTACT, Toast.LENGTH_LONG).show()
+    }
+
+    /** A message for a client: straight to his WhatsApp chat when his number is known, else to any app. It is only sent when the user sends it there. */
+    fun message(ctx: Context, phone: String, text: String) {
+        val number = Office.whatsapp(phone)
+        if (number != null && open(ctx, Intent(Intent.ACTION_VIEW, "https://wa.me/$number?text=${Uri.encode(text)}".toUri()))) return
+        open(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
     }
 
     private fun open(ctx: Context, i: Intent) = try { ctx.startActivity(i); true } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }

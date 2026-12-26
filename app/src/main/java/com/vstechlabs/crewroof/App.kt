@@ -2,6 +2,8 @@ package com.vstechlabs.crewroof
 
 import android.app.Application
 import android.content.Context
+import com.vstechlabs.crewroof.data.AutoBackup
+import com.vstechlabs.crewroof.data.Lock
 import com.vstechlabs.crewroof.data.Prefs
 import com.vstechlabs.crewroof.data.Store
 import java.io.File
@@ -11,6 +13,7 @@ import kotlinx.coroutines.launch
 
 class App : Application() {
     val prefs by lazy { Prefs(this) }
+    val lock by lazy { Lock() }
     private var opened: Store? = null
 
     /** The shop's records. The tests put in a new one, as if the app had been closed and opened again. */
@@ -27,6 +30,7 @@ class App : Application() {
         super.onCreate()
         CrashLog.install(this)
         thread { prefs; store } // read while the screen is still being set up
+        AutoBackup.watch(this, scope)
         // Shared copies don't stay behind.
         thread {
             val old = System.currentTimeMillis() - 3_600_000

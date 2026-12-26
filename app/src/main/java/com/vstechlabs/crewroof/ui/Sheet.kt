@@ -42,9 +42,10 @@ class PaperText(
                 listOf(t(R.string.for_whom), t(R.string.work), t(R.string.amount)),
                 p.items.map { i -> Row(i.name, if (i.unit == Units.LUMP) "" else quantityText(i, word(ctx, i.unit)) + " × " + Rupee.text(i.rate), Rupee.text(Office.amount(i))) },
                 buildList {
-                    if (x.discount > 0 || p.gst > 0) add(t(R.string.subtotal) to Rupee.text(x.lines))
+                    if (x.discount > 0 || p.gst > 0 || x.rounding != 0L) add(t(R.string.subtotal) to Rupee.text(x.lines))
                     if (x.discount > 0) add(t(R.string.discount) to Rupee.text(-x.discount))
                     if (p.gst > 0) for (n in listOf("CGST", "SGST")) add("$n ${Office.quantity(p.gst * 50L)}%" to Rupee.text(x.halfTax))
+                    if (x.rounding != 0L) add(t(R.string.round_off) to Rupee.text(x.rounding))
                 },
                 t(R.string.total) to Rupee.text(x.total),
                 if (got > 0 && alone) listOf(t(R.string.received) to Rupee.text(got), t(R.string.balance_due) to Rupee.text((x.total - got).coerceAtLeast(0))) else emptyList(),

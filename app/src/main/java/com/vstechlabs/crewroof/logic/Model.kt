@@ -33,7 +33,7 @@ data class Worker(val id: Long, val name: String, val role: String, val wage: Lo
  */
 data class Site(
     val id: Long, val client: String, val work: String, val place: String = "", val note: String = "", val labourOnly: Boolean = false, val done: Boolean = false,
-    val price: Long = 0, val rent: Boolean = labourOnly, val ended: Long = 0,
+    val price: Long = 0, val rent: Boolean = labourOnly, val ended: Long = 0, val phone: String = "",
 )
 
 /**

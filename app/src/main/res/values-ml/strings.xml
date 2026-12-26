@@ -279,6 +279,52 @@
     <string name="pay_to_hint">UPI ID അല്ലെങ്കിൽ ബാങ്ക് വിവരം. ബില്ലിൽ മാത്രം.</string>
     <string name="terms">നിബന്ധനകൾ</string>
     <string name="terms_hint">ഉദാഹരണം: 50% അഡ്വാൻസ്. വില 15 ദിവസത്തേക്ക്.</string>
+    <string name="dues">കിട്ടാനുള്ള പണം</string>
+    <string name="dues_note">ബാക്കി തരാനുള്ള കസ്റ്റമർമാർ</string>
+    <string name="no_dues">ആരും ഒന്നും തരാനില്ല. ഇവിടെ കാണാൻ സൈറ്റിൽ സമ്മതിച്ച തുകയോ ബില്ലോ വേണം.</string>
+    <string name="to_collect">ഇപ്പോൾ വാങ്ങാനുള്ളത്</string>
+    <string name="still_running">പണി നടക്കുന്നവ</string>
+    <string name="remind">ഓർമ്മിപ്പിക്കുക</string>
+    <string name="reminder">നമസ്കാരം %1$s, %2$s പണിയുടെ ബാക്കി %3$s തരാനുണ്ട്. നന്ദി.</string>
+    <string name="client_phone">കസ്റ്റമറുടെ ഫോൺ (വേണമെങ്കിൽ)</string>
+    <string name="client_phone_hint">ഓർമ്മിപ്പിക്കാൻ ശരിയായ WhatsApp ചാറ്റ് തുറക്കും</string>
+    <string name="summary">മാസ, ആഴ്ച കണക്ക്</string>
+    <string name="summary_note">വരവ്, ചെലവ്, കഴിഞ്ഞ പണികൾ</string>
+    <string name="month">മാസം</string>
+    <string name="week">ആഴ്ച</string>
+    <string name="more_in">വരവിൽ നിന്ന് ചെലവ് കുറച്ചത്</string>
+    <string name="more_out">വരവിനേക്കാൾ കൂടുതൽ ചെലവ്</string>
+    <string name="from_clients">കസ്റ്റമറിൽ നിന്ന്</string>
+    <string name="wages_earned">പണിക്കൂലി</string>
+    <string name="cash_to_workers">ജോലിക്കാർക്ക് കൊടുത്ത പണം</string>
+    <string name="bills_made">ഉണ്ടാക്കിയ ബില്ലുകൾ</string>
+    <string name="jobs_finished">കഴിഞ്ഞ പണികൾ</string>
+    <string name="profit">ലാഭം</string>
+    <string name="loss">നഷ്ടം</string>
+    <string name="summary_how">ഇത് ലാഭമല്ല: പണി ചെയ്ത മാസത്തിലല്ല പലപ്പോഴും പണം കിട്ടുന്നത്. ഓരോ പണിയുടെയും ലാഭം അതിന്റെ സൈറ്റിൽ കാണാം.</string>
+    <string name="round_off">റൗണ്ട് ഓഫ്</string>
+    <string name="take_photo">ഫോട്ടോ എടുക്കുക</string>
+    <string name="from_phone">ഫോണിൽ നിന്ന് തിരഞ്ഞെടുക്കുക</string>
+    <string name="no_camera">ക്യാമറ ആപ്പ് കണ്ടെത്തിയില്ല</string>
+    <string name="lock">ആപ്പ് ലോക്ക്</string>
+    <string name="lock_note">ഈ ഫോണിന്റെ വിരലടയാളം അല്ലെങ്കിൽ PIN കൊണ്ട് തുറക്കും</string>
+    <string name="lock_none">ആദ്യം ഫോണിന്റെ സെറ്റിംഗ്സിൽ സ്ക്രീൻ ലോക്ക് വയ്ക്കുക</string>
+    <string name="lock_ask">കൂലിയും പണവും കാണാൻ അൺലോക്ക് ചെയ്യുക</string>
+    <string name="locked">CrewRoof ലോക്ക് ആണ്</string>
+    <string name="unlock">അൺലോക്ക് ചെയ്യുക</string>
+    <string name="auto_backup">തനിയെ ബാക്കപ്പ്</string>
+    <string name="auto_note">ഓഫ്. ഒരിക്കൽ ഫോൾഡർ തിരഞ്ഞെടുത്താൽ ആപ്പ് തനിയെ സേവ് ചെയ്യും.</string>
+    <string name="auto_how">ഒരു ഫോൾഡർ തിരഞ്ഞെടുക്കുക, ഉദാ: Documents/CrewRoof. Download ഫോൾഡർ Android അനുവദിക്കില്ല.\n\nഈ ഫോൾഡർ ഫോണിൽ തന്നെയാണ്. ഫോൺ നഷ്ടപ്പെട്ടാൽ ഇതും പോകും. അതിനാൽ ഇടയ്ക്ക് ബാക്കപ്പ് എടുത്ത് Google Drive-ൽ സൂക്ഷിക്കുക.</string>
+    <string name="choose_folder">ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
+    <string name="auto_on">തനിയെ ബാക്കപ്പ് ഓൺ ആണ്</string>
+    <string name="auto_last">ഓൺ. അവസാനം സേവ് ചെയ്തത് %1$s</string>
+    <string name="auto_failed">തനിയെയുള്ള ബാക്കപ്പ് സേവ് ആയില്ല. ഫോൾഡർ വീണ്ടും തിരഞ്ഞെടുക്കുക.</string>
+    <string name="auto_stop">തനിയെയുള്ള ബാക്കപ്പ് നിർത്തണോ?</string>
+    <string name="auto_stop_note">സേവ് ചെയ്തവ ഫോൾഡറിൽ തന്നെ ഉണ്ടാകും</string>
+    <string name="stop">നിർത്തുക</string>
+    <string name="restore_folder">ഫോൾഡറിൽ നിന്ന് തിരികെ എടുക്കുക</string>
+    <string name="restore_folder_note">ഏറ്റവും പുതിയ പകർപ്പ്, ഫോട്ടോകൾ ഉൾപ്പെടെ</string>
+    <string name="folder_bad">ഈ ഫോൾഡറിൽ CrewRoof പകർപ്പുകൾ ഇല്ല</string>
     <string name="work_gate">ഗേറ്റ്</string>
     <string name="work_grill">ഗ്രിൽ</string>
     <string name="work_car_porch">കാർ പോർച്ച്</string>
@@ -364,6 +410,7 @@
     <string name="crash_text">വിവരങ്ങൾ പകർത്തി ഞങ്ങൾക്ക് അയയ്ക്കാം. അതിൽ പേരുകളോ തുകകളോ ഇല്ല.</string>
     <string name="crash_copy">വിവരങ്ങൾ പകർത്തുക</string>
     <string-array name="tips">
+        <item>കിട്ടാനുള്ള പണം|*കൂടുതൽ → കിട്ടാനുള്ള പണം* എന്നതിൽ ബാക്കി കാണാം. *ഓർമ്മിപ്പിക്കുക* അമർത്തിയാൽ സന്ദേശം തയ്യാർ.</item>
         <item>ടൂൾ വാടക|*പണിക്കൂലി മാത്രം* ഉള്ള പണികൾക്ക് സാധാരണ ഉണ്ടാകും. ഓരോ *സൈറ്റിലും* ഓൺ/ഓഫ് ചെയ്യാം.</item>
         <item>ക്വട്ടേഷനിലെ അളവ്|*12 x 6* എന്ന് എഴുതിയാൽ 72 ചതുരശ്ര അടി ആപ്പ് കണക്കാക്കും</item>
         <item>ക്വട്ടേഷനിൽ നിന്ന് ബില്ലിലേക്ക്|കസ്റ്റമർ സമ്മതിച്ചാൽ ഒറ്റ ടാപ്പിൽ *സൈറ്റ്* ആക്കാം. സൈറ്റിൽ നിന്ന് *ബിൽ ഉണ്ടാക്കുക*.</item>
@@ -382,6 +429,13 @@
         <item>കണക്കുകൾ *ഈ ഫോണിൽ* മാത്രം, അതിനാൽ ബാക്കപ്പ് എടുക്കുക</item>
         <item>ബാക്കപ്പ് ഫയലിന് *പൂട്ടില്ല*: അത് കിട്ടുന്നവർക്ക് കൂലിവിവരങ്ങൾ വായിക്കാം</item>
         <item>അയയ്ക്കുന്ന ഫോട്ടോയിൽ ലൊക്കേഷനോ കസ്റ്റമറുടെ പേരോ ഇല്ല</item>
+    </string-array>
+    <string-array name="new_3">
+        <item>നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഫോൾഡറിലേക്ക് *തനിയെ ബാക്കപ്പ്*</item>
+        <item>സെറ്റിംഗ്സിൽ *ആപ്പ് ലോക്ക്*: വിരലടയാളം അല്ലെങ്കിൽ PIN</item>
+        <item>ബില്ലിന്റെയും പണിയുടെയും ഫോട്ടോ എടുക്കാൻ *ക്യാമറ*</item>
+        <item>*കിട്ടാനുള്ള പണം* (WhatsApp ഓർമ്മിപ്പിക്കൽ), *മാസ, ആഴ്ച കണക്ക്* എന്നിവ കൂടുതൽ എന്നതിൽ</item>
+        <item>ബിൽ തുക രൂപയിലേക്ക് റൗണ്ട് ചെയ്യും</item>
     </string-array>
     <string-array name="new_2">
         <item>*ടൂളുകൾ*: ഓരോന്നും എവിടെ, ദിവസ വാടക. പണിക്കൂലി മാത്രമുള്ള പണികളുടെ ബില്ലിൽ, സൈറ്റ് അനുസരിച്ച് ഓൺ/ഓഫ്</item>

@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.dynamicLightColorScheme
@@ -46,7 +48,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vstechlabs.crewroof.App
 import com.vstechlabs.crewroof.BuildConfig
 import com.vstechlabs.crewroof.R
+import com.vstechlabs.crewroof.data.AutoBackup
 import com.vstechlabs.crewroof.data.Backup
+import com.vstechlabs.crewroof.data.Lock
 import com.vstechlabs.crewroof.data.PHONE
 import com.vstechlabs.crewroof.logic.Book
 import com.vstechlabs.crewroof.logic.ChangeKind
@@ -77,6 +81,12 @@ fun SettingsScreen(app: App, shop: Shop, modifier: Modifier, onLanguage: (String
     val load = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri != null) { busy = true; scope.launch { found = Backup.open(app, uri); if (found == null) say(R.string.restore_bad); busy = false } }
     }
+    val folder = rememberLauncherForActivityResult(OpenDocumentTree()) { uri ->
+        if (uri != null) { busy = true; scope.launch { say(if (AutoBackup.start(app, uri)) R.string.auto_on else R.string.auto_failed); busy = false } }
+    }
+    val loadFolder = rememberLauncherForActivityResult(OpenDocumentTree()) { uri ->
+        if (uri != null) { busy = true; scope.launch { found = AutoBackup.open(app, uri); if (found == null) say(R.string.folder_bad); busy = false } }
+    }
     fun launch(what: () -> Unit) = try { what() } catch (_: android.content.ActivityNotFoundException) { say(R.string.no_files_app) }
 
     Column(modifier) {
@@ -97,8 +107,20 @@ fun SettingsScreen(app: App, shop: Shop, modifier: Modifier, onLanguage: (String
             SectionLabel(stringResource(R.string.records))
             val last = if (p.backup == 0L) stringResource(R.string.never_backed_up) else stringResource(R.string.last_backup, Instant.ofEpochMilli(p.backup).atZone(ZoneId.systemDefault()).toLocalDate().text(l, "d MMM yyyy"))
             CardRow(stringResource(if (busy) R.string.busy else R.string.backup), last, { if (!busy) launch { save.launch("crewroof-$today.zip") } })
+            val auto = when {
+                p.autoFolder.isEmpty() -> stringResource(R.string.auto_note)
+                p.autoFailed -> stringResource(R.string.auto_failed)
+                p.autoLast == 0L -> stringResource(R.string.auto_on)
+                else -> stringResource(R.string.auto_last, Instant.ofEpochMilli(p.autoLast).atZone(ZoneId.systemDefault()).toLocalDateTime().format(java.time.format.DateTimeFormatter.ofPattern("d MMM, h:mm a", l)))
+            }
+            CardRow(stringResource(R.string.auto_backup), auto, { if (!busy) { if (p.autoFolder.isEmpty()) open = "auto" else open = "autooff" } }) { Switch(p.autoFolder.isNotEmpty(), null) }
+            CardRow(stringResource(R.string.restore_folder), stringResource(R.string.restore_folder_note), { if (!busy) launch { loadFolder.launch(null) } })
             CardRow(stringResource(R.string.restore), stringResource(R.string.restore_note), { if (!busy) launch { load.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed")) } })
             CardRow(stringResource(R.string.history), stringResource(R.string.history_note), nav::history)
+
+            CardRow(stringResource(R.string.lock), stringResource(R.string.lock_note), {
+                if (!p.lock && !Lock.possible(ctx)) say(R.string.lock_none) else { app.lock.unlock(); app.prefs.update { it.copy(lock = !it.lock) } }
+            }) { Switch(p.lock, null) }
 
             SectionLabel(stringResource(R.string.look))
             Panel {
@@ -130,12 +152,14 @@ fun SettingsScreen(app: App, shop: Shop, modifier: Modifier, onLanguage: (String
 
     found?.let { b ->
         val lastDay = b.days.maxOfOrNull { it.date }?.let { day(it).text(l, "d MMM yyyy") } ?: "–"
-        Sure(stringResource(R.string.restore_sure), stringResource(R.string.restore_has, b.workers.size, b.sites.size, b.photos.size, lastDay), stringResource(R.string.restore), { found = null }) {
+        Sure(stringResource(R.string.restore_sure), stringResource(R.string.restore_has, b.workers.size, b.sites.size, Backup.photosFound(app, b), lastDay), stringResource(R.string.restore), { found = null }) {
             busy = true; app.lifecycleFree { say(if (Backup.apply(app, b)) R.string.restore_done else R.string.restore_failed); busy = false }
         }
     }
     val close = { open = null }
     when (open) {
+        "auto" -> Sure(stringResource(R.string.auto_backup), stringResource(R.string.auto_how), stringResource(R.string.choose_folder), close) { launch { folder.launch(null) } }
+        "autooff" -> Sure(stringResource(R.string.auto_stop), stringResource(R.string.auto_stop_note), stringResource(R.string.stop), close) { AutoBackup.stop(app) }
         "tips" -> Info(stringResource(R.string.tips), close) { Points(stringArrayResource(R.array.tips)) }
         "new" -> Info(stringResource(R.string.whats_new), close) { Releases(WhatsNew.HISTORY) }
         "safe" -> Info(stringResource(R.string.safe), close) { Points(stringArrayResource(R.array.safe)) }

@@ -10,6 +10,7 @@ object WhatsNew {
     class Release(val code: Int, val name: String, val lines: Int)
 
     val HISTORY = listOf(
+        Release(3, "0.3.0", R.array.new_3),
         Release(2, "0.2.0", R.array.new_2),
         Release(1, "0.1.0", R.array.new_1),
     )

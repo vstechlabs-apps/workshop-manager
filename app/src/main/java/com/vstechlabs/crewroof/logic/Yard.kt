@@ -14,9 +14,9 @@ object Yard {
     }
 
     /** Days at the site, first and last included. None after the site was finished, even if the tool was forgotten there. */
-    fun days(s: Shop, y: Stay, today: Long): Int {
+    fun days(s: Shop, y: Stay, today: Long, within: LongRange = 0..Long.MAX_VALUE): Int {
         val ended = s.site(y.site)?.takeIf { it.done && it.ended > 0 }?.ended ?: Long.MAX_VALUE
-        return (minOf(if (y.to == 0L) today else y.to, ended) - y.from + 1).coerceIn(0, 36_500).toInt()
+        return (minOf(if (y.to == 0L) today else y.to, ended, within.last) - maxOf(y.from, within.first) + 1).coerceIn(0, 36_500).toInt()
     }
 
     /**

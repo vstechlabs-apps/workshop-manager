@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.IdlingPolicies
+import com.vstechlabs.crewroof.data.AutoBackup
 import com.vstechlabs.crewroof.data.Backup
 import com.vstechlabs.crewroof.data.PHONE
 import com.vstechlabs.crewroof.data.Pictures
@@ -179,6 +180,56 @@ class ScreensTest {
 
     @Test fun everyBuiltInEntryHasItsWords() { for (e in Trade.entries.flatMap { it.roles + it.works } + Units.ALL) assertTrue(e, e in com.vstechlabs.crewroof.ui.WORDS) }
 
+    // ---- the phone's own camera, lock and folder
+
+    @Test fun cameraForABill() {
+        fill(Sample.shop()); start(); tap("Sites"); tap("Joseph · Gate"); tap("+ Material or cost"); type("Amount", "10"); tap("Add a photo of the bill"); paint("38-camera"); tap("Take a photo")
+        val asked = shadowOf(activity).nextStartedActivityForResult.intent; assertEquals(android.provider.MediaStore.ACTION_IMAGE_CAPTURE, asked.action); @Suppress("DEPRECATION") val to = asked.getParcelableExtra<Uri>(android.provider.MediaStore.EXTRA_OUTPUT)!!
+        app.contentResolver.openOutputStream(to)!!.use { it.write(jpeg(0xFF557799.toInt())) }; shadowOf(activity).receiveResult(asked, Activity.RESULT_OK, null); see("Other photo"); tap("Save"); assertTrue(Pictures.file(app, shop.spends.last().file).exists())
+    }
+
+    @Test fun lockKeepsEverythingShut() {
+        val guard = shadowOf(app.getSystemService(android.app.KeyguardManager::class.java)); fill(Sample.shop()); start(); icon("Settings"); tap("App lock"); assertFalse("the phone has no lock", app.prefs.settings.value.lock)
+        guard.setIsDeviceSecure(true); tap("App lock"); assertTrue(app.prefs.settings.value.lock); see("Records"); scenario!!.close(); app.lock.leave(); org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(2)); app.lock.back()
+        start(); see("CrewRoof is locked"); assertTrue(nodes("Today").fetchSemanticsNodes().isEmpty()); paint("39-locked")
+        app.lock.unlock(); see("Today"); app.prefs.update { it.copy(lock = false) }
+        var t = 0L; val l = com.vstechlabs.crewroof.data.Lock { t }; assertFalse(l.open.value); l.unlock(); t = 1000; l.leave(); t = 50_000; l.back(); assertTrue("a minute away is fine", l.open.value); l.leave(); t = 120_000; l.back(); assertFalse(l.open.value); l.back()
+    }
+
+    @Test fun automaticBackup() = runBlocking {
+        val tree = FakeFolder.make(); val file = Pictures.add(app, picked("a", jpeg(0xFF8899AA.toInt())))!!; fill(Sample.shop(listOf(Photo(file, Work.GATE, "Sliding", 1)))); val before = shop
+        File(FakeFolder.dir, "mine.txt").writeText("x"); for (d in 1..4) File(FakeFolder.dir, "crewroof-auto-2026-01-0$d.zip").writeText("old")
+        assertTrue(AutoBackup.start(app, tree)); val auto = AutoNames.name(LocalDate.now())
+        assertEquals(setOf("mine.txt", "crewroof-photos", auto, "crewroof-auto-2026-01-04.zip", "crewroof-auto-2026-01-03.zip"), FakeFolder.dir.list()!!.toSet()); assertEquals(listOf(file), File(FakeFolder.dir, "crewroof-photos").list()!!.toList())
+        File(FakeFolder.dir, "crewroof-photos/$file").writeText("cut short"); assertTrue(AutoBackup.start(app, tree)); assertEquals(Pictures.file(app, file).length(), File(FakeFolder.dir, "crewroof-photos/$file").length())
+        // As on a new phone: nothing there but the folder.
+        fill(Shop()); Pictures.delete(app, listOf(file)); assertTrue(AutoBackup.start(app, tree)); assertTrue("empty records replace nothing", File(FakeFolder.dir, auto).length() > 500)
+        val found = AutoBackup.open(app, tree)!!; assertEquals(before, found); assertEquals(1, Backup.photosFound(app, found)); assertTrue(Backup.apply(app, found)); assertEquals(before, shop); assertTrue(Pictures.file(app, file).exists())
+        FakeFolder.broken = true; assertFalse(AutoBackup.start(app, tree)); assertNull(AutoBackup.open(app, tree)); assertTrue(app.prefs.settings.value.autoFailed); assertEquals(app.prefs.settings.value, Prefs(app).settings.value)
+        AutoBackup.stop(app); assertEquals("", app.prefs.settings.value.autoFolder); FakeFolder.dir.deleteRecursively(); Unit
+    }
+
+    @Test fun automaticBackupFromSettings() {
+        val tree = FakeFolder.make(); fill(Sample.shop()); start(); icon("Settings"); tap("Automatic backup"); see("Google Drive", part = true); tap("Choose folder"); fun answer() = shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(tree)) }
+        answer(); until("the toast") { ShadowToast.getTextOfLatestToast() == "Automatic backup is on" }; see("On. Last saved", part = true); paint("40-records")
+        val before = shop; app.store.update { Shop() }; tap("Restore from the folder"); answer(); see("Replace everything in the app?"); tapLast("Restore"); until("the records") { shop == before }
+        FakeFolder.broken = true; tap("Restore from the folder"); answer(); until("the toast") { ShadowToast.getTextOfLatestToast() == "No CrewRoof copies were found in this folder" }
+        tap("Automatic backup"); tap("Stop"); assertEquals("", app.prefs.settings.value.autoFolder)
+    }
+
+    // ---- the whole business
+
+    @Test fun duesAndReminder() {
+        fill(Sample.shop()); start(); tap("More"); tap("Who owes us"); see("Work still going on"); paint("41-dues"); tap("Remind"); val sent = shadowOf(activity).nextStartedActivity; assertEquals("no number: any app", Intent.ACTION_CHOOSER, sent.action)
+        tap("Thomas · Car porch"); icon("Edit"); type("Client's phone (optional)", "00000-00000x"); type("Agreed price (optional)", "185000"); tap("Save"); app.store.update { it.copy(payTo = "sample@upi") }; tap("Remind"); val chat = shadowOf(activity).nextStartedActivity.data!!
+        assertEquals("wa.me/910000000000", chat.host + chat.path); assertEquals("Hello Thomas, a balance of ₹1,25,000 is due for the work (Car porch). Thank you.\nPay to: sample@upi\nSample Engineering Works, 00000 00000", chat.getQueryParameter("text"))
+        tap("Mark as finished"); icon("Back"); see("To collect now"); app.store.update { it.copy(sites = emptyList()) }; see("Nobody owes anything", part = true)
+    }
+
+    @Test fun monthAndWeekSummary() {
+        fill(Book.finish(Sample.shop(), 6, true, Sample.t)); start(); tap("More"); tap("Month and week summary"); see("Jobs finished"); paint("42-summary"); tap("Week"); icon("Earlier"); icon("Later"); tap("Thomas · Car porch"); see("Profit so far")
+    }
+
     // ---- tools
 
     @Test fun toolsFromSiteToSite() {
@@ -200,7 +251,7 @@ class ScreensTest {
     }
 
     @Test fun costsPaymentsAndBill() {
-        fill(Sample.shop()); start(); tap("Sites"); tap("Joseph · Gate"); tap("+ Material or cost"); type("What", "Primer"); type("How much (optional)", "2 tins"); type("Amount", "900"); tap("Add a photo of the bill")
+        fill(Sample.shop()); start(); tap("Sites"); tap("Joseph · Gate"); tap("+ Material or cost"); type("What", "Primer"); type("How much (optional)", "2 tins"); type("Amount", "900"); tap("Add a photo of the bill"); tap("Choose from the phone")
         shadowOf(activity).nextStartedActivityForResult.let { shadowOf(activity).receiveResult(it.intent, Activity.RESULT_OK, Intent().setData(picked("bill", jpeg(0xFF99AA88.toInt())))) }; see("Other photo"); paint("29-cost"); tap("Save")
         val x = shop.spends.last(); assertTrue(x.billed && x.amount == 900_00L); assertTrue(Pictures.file(app, x.file).exists()); assertTrue("backups must have it", x.file in shop.files)
         tap("Primer"); tap("Remove"); tap("Transport"); tapLast("Leave out"); tap("Save"); assertEquals(SpendKind.TRANSPORT to "", shop.spends.last().let { it.kind to it.file }); assertFalse(Pictures.file(app, x.file).exists()); tap("Primer"); tap("Delete"); tapLast("Delete"); gone("Primer")
@@ -238,7 +289,7 @@ class ScreensTest {
     // ---- photos
 
     @Test fun galleryFromPickToShare() {
-        app.store.update { Book.setTrade(it.copy(name = "Sample Works", phone = "000"), Trade.WELDING) }; start(); tap("More"); tap("Gallery"); see("Add photos of finished work", part = true); icon("Add photos")
+        app.store.update { Book.setTrade(it.copy(name = "Sample Works", phone = "000"), Trade.WELDING) }; start(); tap("More"); tap("Gallery"); see("Add photos of finished work", part = true); icon("Add photos"); tap("Choose from the phone")
         val asked = shadowOf(activity).nextStartedActivityForResult
         val uris = listOf(picked("a", jpeg(0xFF8899AA.toInt())), picked("b", jpeg(0xFFAA8866.toInt(), 3000, 1500)), picked("broken", ByteArray(9)))
         val data = Intent().apply { clipData = android.content.ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) } } }

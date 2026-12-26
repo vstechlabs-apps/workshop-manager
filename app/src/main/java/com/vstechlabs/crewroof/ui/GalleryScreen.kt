@@ -3,10 +3,6 @@ package com.vstechlabs.crewroof.ui
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
-import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,7 +77,7 @@ fun GalleryScreen(app: App, shop: Shop, modifier: Modifier, onBack: (() -> Unit)
     var adding by rememberSaveable { mutableStateOf(arrayListOf<Uri>()) }
     var busy by remember { mutableStateOf(false) }
     var sure by remember { mutableStateOf(false) }
-    val pick = rememberLauncherForActivityResult(PickMultipleVisualMedia(AT_ONCE)) { if (it.isNotEmpty()) adding = ArrayList(it.take(AT_ONCE)) }
+    val pick = rememberPhotoPick(AT_ONCE) { adding = ArrayList(it.take(AT_ONCE)) }
 
     if (adding.isNotEmpty()) {
         AddPhotos(app, shop, adding, kind, modifier) { saved -> adding = arrayListOf(); if (saved != null) { kind = saved; query = "" } }
@@ -95,7 +91,7 @@ fun GalleryScreen(app: App, shop: Shop, modifier: Modifier, onBack: (() -> Unit)
     val photos = remember(shop.photos, kind, query) { Book.find(shop.photos, kind, query) }
 
     Column(modifier) {
-        TabTitle(stringResource(R.string.gallery), stringResource(R.string.add_photos), onBack) { pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+        TabTitle(stringResource(R.string.gallery), stringResource(R.string.add_photos), onBack, pick)
         if (shop.photos.isEmpty()) { Empty(stringResource(R.string.no_photos)); return@Column }
         Field(stringResource(R.string.search), query, Modifier.fillMaxWidth().padding(horizontal = 16.dp), last = true) { query = it }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) {

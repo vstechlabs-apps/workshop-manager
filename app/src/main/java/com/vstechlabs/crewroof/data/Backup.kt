@@ -7,6 +7,7 @@ import com.vstechlabs.crewroof.logic.Codec
 import com.vstechlabs.crewroof.logic.Shop
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -22,19 +23,24 @@ object Backup {
 
     fun staging(ctx: Context) = File(ctx.cacheDir, "restore")
 
+    internal fun write(ctx: Context, out: OutputStream, shop: Shop, photos: Boolean) = ZipOutputStream(out.buffered()).use { z ->
+        z.putNextEntry(ZipEntry(DATA)); z.write(Codec.encode(shop).toByteArray()); z.closeEntry()
+        z.setLevel(0) // photos don't get smaller
+        if (photos) for (name in shop.files) {
+            val f = Pictures.file(ctx, name)
+            if (!f.exists()) continue
+            z.putNextEntry(ZipEntry(PHOTOS + name)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
+        }
+    }
+
+    /** How many of a backup's photos are really there: in the backup, or still in the app. */
+    fun photosFound(ctx: Context, shop: Shop) = shop.photos.count { File(staging(ctx), it.file).exists() || Pictures.file(ctx, it.file).exists() }
+
     suspend fun save(ctx: Context, to: Uri): Boolean = withContext(Dispatchers.IO) {
         val shop = ctx.app.store.shop.value
         try {
             val out = ctx.contentResolver.openOutputStream(to, "wt") ?: return@withContext false
-            ZipOutputStream(out.buffered()).use { z ->
-                z.putNextEntry(ZipEntry(DATA)); z.write(Codec.encode(shop).toByteArray()); z.closeEntry()
-                z.setLevel(0) // photos don't get smaller
-                for (name in shop.files) {
-                    val f = Pictures.file(ctx, name)
-                    if (!f.exists()) continue
-                    z.putNextEntry(ZipEntry(PHOTOS + name)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
-                }
-            }
+            out.use { write(ctx, it, shop, photos = true) }
             ctx.app.prefs.update { it.copy(backup = System.currentTimeMillis()) }
             true
         } catch (_: IOException) { false } catch (_: SecurityException) { false } catch (_: IllegalArgumentException) { false }

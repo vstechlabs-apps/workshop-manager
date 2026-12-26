@@ -35,6 +35,8 @@ fun MoreScreen(shop: Shop, modifier: Modifier, nav: Nav) = Column(modifier) {
     Text(stringResource(R.string.more_tab), Modifier.padding(horizontal = 20.dp, vertical = 14.dp), style = MaterialTheme.typography.headlineSmall)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         @Composable fun go(title: Int, note: String, icon: String, screen: String) = CardRow(stringResource(title), note, { nav.go(screen) }) { Line(icon, 24.dp, MaterialTheme.colorScheme.primary) }
+        go(R.string.dues, stringResource(R.string.dues_note), Ic.CASH, "dues/")
+        go(R.string.summary, stringResource(R.string.summary_note), Ic.CHART, "summary/")
         if (shop.usePapers) go(R.string.papers, stringResource(R.string.papers_note, shop.papers.count { it.kind == PaperKind.QUOTE }, shop.papers.count { it.kind == PaperKind.BILL }), Ic.PAPER, "papers/")
         if (shop.useTools) go(R.string.gallery, stringResource(R.string.gallery_note, shop.photos.size), Ic.PHOTOS, "gallery/")
         go(R.string.workers, stringResource(R.string.workers_note, shop.activeWorkers.size), Ic.PEOPLE, "workers/")

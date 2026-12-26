@@ -279,6 +279,52 @@
     <string name="pay_to_hint">UPI ID or bank details. Only on bills.</string>
     <string name="terms">Terms</string>
     <string name="terms_hint">Example: 50% advance. Price valid for 15 days.</string>
+    <string name="dues">Who owes us</string>
+    <string name="dues_note">Clients with a balance</string>
+    <string name="no_dues">Nobody owes anything. Sites need an agreed price or a bill to show here.</string>
+    <string name="to_collect">To collect now</string>
+    <string name="still_running">Work still going on</string>
+    <string name="remind">Remind</string>
+    <string name="reminder">Hello %1$s, a balance of %3$s is due for the work (%2$s). Thank you.</string>
+    <string name="client_phone">Client\'s phone (optional)</string>
+    <string name="client_phone_hint">Opens the right WhatsApp chat for a reminder</string>
+    <string name="summary">Month and week summary</string>
+    <string name="summary_note">Money in, costs and finished jobs</string>
+    <string name="month">Month</string>
+    <string name="week">Week</string>
+    <string name="more_in">Received minus costs</string>
+    <string name="more_out">More spent than received</string>
+    <string name="from_clients">From clients</string>
+    <string name="wages_earned">Wages earned</string>
+    <string name="cash_to_workers">Cash given to workers</string>
+    <string name="bills_made">Bills made</string>
+    <string name="jobs_finished">Jobs finished</string>
+    <string name="profit">Profit</string>
+    <string name="loss">Loss</string>
+    <string name="summary_how">This isn\'t the profit: clients often pay in another month than the work was done. The profit of each job is on its site.</string>
+    <string name="round_off">Round off</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="from_phone">Choose from the phone</string>
+    <string name="no_camera">No camera app was found</string>
+    <string name="lock">App lock</string>
+    <string name="lock_note">Opens with this phone\'s fingerprint or PIN</string>
+    <string name="lock_none">First set a screen lock in the phone\'s settings</string>
+    <string name="lock_ask">Unlock to see wages and money</string>
+    <string name="locked">CrewRoof is locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="auto_backup">Automatic backup</string>
+    <string name="auto_note">Off. Choose a folder once, and the app saves by itself.</string>
+    <string name="auto_how">Choose or make a folder, for example Documents/CrewRoof. Android doesn\'t allow Download itself.\n\nThis folder is on the phone. If the phone is lost, it is lost too, so also use Back up now and then and save the file to Google Drive.</string>
+    <string name="choose_folder">Choose folder</string>
+    <string name="auto_on">Automatic backup is on</string>
+    <string name="auto_last">On. Last saved %1$s</string>
+    <string name="auto_failed">The automatic backup could not be saved. Choose the folder again.</string>
+    <string name="auto_stop">Stop the automatic backup?</string>
+    <string name="auto_stop_note">The copies already saved stay in the folder</string>
+    <string name="stop">Stop</string>
+    <string name="restore_folder">Restore from the folder</string>
+    <string name="restore_folder_note">The newest automatic copy, with its photos</string>
+    <string name="folder_bad">No CrewRoof copies were found in this folder</string>
     <string name="work_gate">Gate</string>
     <string name="work_grill">Grill</string>
     <string name="work_car_porch">Car porch</string>
@@ -364,6 +410,7 @@
     <string name="crash_text">You can copy the details and send them to us. They hold no names and no amounts.</string>
     <string name="crash_copy">Copy details</string>
     <string-array name="tips">
+        <item>Money to collect|*More → Who owes us* lists the balances. *Remind* writes the message for you.</item>
         <item>Tool rent|Usual for *labour-only* jobs. Switch it on or off on each *site*.</item>
         <item>Sizes in a quotation|Type *12 x 6* and the app works out 72 sq ft</item>
         <item>From quotation to bill|When the client agrees, one tap makes the *site*. On the site, *Make a bill*.</item>
@@ -382,6 +429,13 @@
         <item>Records stay on *this phone*, so make backups</item>
         <item>A backup file is *not locked*: whoever has it can read the wages</item>
         <item>Shared photos carry no location and no client name</item>
+    </string-array>
+    <string-array name="new_3">
+        <item>*Automatic backup* into a folder you choose</item>
+        <item>*App lock* with fingerprint or PIN, in Settings</item>
+        <item>*Camera* for bills and finished work</item>
+        <item>*Who owes us*, with a WhatsApp reminder, and a *month and week summary*, under More</item>
+        <item>Bill totals are rounded to the rupee</item>
     </string-array>
     <string-array name="new_2">
         <item>*Tools*: where each one is, with rent per day. On the bill of labour-only jobs, on or off for each site</item>

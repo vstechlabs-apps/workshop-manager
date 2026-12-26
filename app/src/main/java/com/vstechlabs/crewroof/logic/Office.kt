@@ -14,7 +14,16 @@ data class SiteSum(
 }
 
 /** The figures of a quotation or bill. */
-data class PaperSum(val lines: Long, val discount: Long, val taxable: Long, val halfTax: Long, val total: Long)
+data class PaperSum(val lines: Long, val discount: Long, val taxable: Long, val halfTax: Long, val total: Long) {
+    /** What was added or taken off to come to full rupees. */
+    val rounding get() = total - taxable - 2 * halfTax
+}
+
+/** The whole business between two dates. */
+data class PeriodSum(val labour: Long, val materials: Long, val transport: Long, val other: Long, val hire: Long, val received: Long, val billed: Long, val cash: Long) {
+    val spent get() = labour + materials + transport + other + hire
+    val left get() = received - spent
+}
 
 /** Quotations, bills and the money of a site. */
 object Office {
@@ -25,8 +34,11 @@ object Office {
         val off = p.discount.coerceIn(0, lines)
         // CGST and SGST must be equal, so each half is rounded and not the whole.
         val half = Pay.share(lines - off, p.gst.toLong(), 200)
-        return PaperSum(lines, off, lines - off, half, lines - off + 2 * half)
+        return PaperSum(lines, off, lines - off, half, rupees(lines - off + 2 * half))
     }
+
+    /** Bills are paid in full rupees: half a rupee and more goes up. */
+    private fun rupees(paise: Long) = (paise + 50) / 100 * 100
 
     /** "12 x 6", "12×6×2" or "72.5" as hundredths. Null when it isn't a size, or is too large to be one. */
     fun size(typed: String): Long? {
@@ -104,11 +116,42 @@ object Office {
         val billed = spends.filter { it.billed }.sumOf { it.amount }
         val bills = s.papers.filter { it.kind == PaperKind.BILL && it.site == id }.map(::sum)
         val income = if (bills.isNotEmpty()) bills.sumOf { it.taxable } else if (x.price > 0) x.price + rent + billed else null
-        val total = if (bills.isNotEmpty()) bills.sumOf { it.total } else income?.let { it + 2 * Pay.share(it, (quoteOf(s, id)?.gst ?: 0).toLong(), 200) }
+        val total = if (bills.isNotEmpty()) bills.sumOf { it.total } else income?.let { it + 2 * Pay.share(it, (quoteOf(s, id)?.gst ?: 0).toLong(), 200) }?.let(::rupees)
         return SiteSum(
             Pay.labour(s, id).sumOf { it.cost }, of(SpendKind.MATERIAL), of(SpendKind.TRANSPORT), of(SpendKind.OTHER),
             s.stays.filter { it.site == id }.sumOf { it.cost * Yard.days(s, it, today) }, rent, billed, income, total, s.receipts.filter { it.site == id }.sumOf { it.amount },
         )
+    }
+
+    /** Who still owes something, the largest first. */
+    fun dues(s: Shop, today: Long): List<Pair<Site, Long>> = s.sites.mapNotNull { x -> site(s, x.id, today).balance?.takeIf { it > 0 }?.let { x to it } }.sortedByDescending { it.second }
+
+    /** The job is over or its bill is written, so the balance can be asked for. */
+    fun collectable(s: Shop, x: Site) = x.done || s.papers.any { it.kind == PaperKind.BILL && it.site == x.id }
+
+    /** What came in and went out in [days]. Wages count on the day they were earned, everything else on its own date. */
+    fun period(s: Shop, days: LongRange, today: Long): PeriodSum {
+        fun of(k: SpendKind) = s.spends.filter { it.kind == k && it.date in days }.sumOf { it.amount }
+        return PeriodSum(
+            s.days.filter { it.date in days }.sumOf(Pay::of), of(SpendKind.MATERIAL), of(SpendKind.TRANSPORT), of(SpendKind.OTHER), s.stays.sumOf { it.cost * Yard.days(s, it, today, days) },
+            s.receipts.filter { it.date in days }.sumOf { it.amount }, s.papers.filter { it.kind == PaperKind.BILL && it.date in days }.sumOf { sum(it).total },
+            s.money.filter { (it.kind == MoneyKind.PAID || it.kind == MoneyKind.ADVANCE) && it.date in days }.sumOf { it.amount },
+        )
+    }
+
+    /** Jobs finished in [days] whose profit is known. */
+    fun finished(s: Shop, days: LongRange, today: Long): List<Pair<Site, Long>> = s.sites.filter { it.done && it.ended in days }.mapNotNull { x -> site(s, x.id, today).profit?.let { x to it } }
+
+    /** A phone number as WhatsApp links need it, India unless it says otherwise. Null when it can't be one. */
+    fun whatsapp(phone: String): String? {
+        val d = phone.filter { it in '0'..'9' }
+        return when {
+            phone.trim().startsWith("+") -> d.takeIf { it.length in 8..15 }
+            d.length == 10 -> "91$d"
+            d.length == 11 && d[0] == '0' -> "91" + d.drop(1)
+            d.length == 12 && d.startsWith("91") -> d
+            else -> null
+        }
     }
 
     fun addSpend(s: Shop, x: Spend): Shop = if (x.id == 0L) s.copy(spends = s.spends + x.copy(id = s.nextId), nextId = s.nextId + 1) else s.copy(spends = s.spends.map { if (it.id == x.id) x else it })

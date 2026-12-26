@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -68,13 +69,22 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(bars, bars)
             }
             AppTheme(settings) {
-                Root(app) { tag ->
-                    if (tag != app.prefs.settings.value.language) { app.prefs.update { it.copy(language = tag) }; recreate() }
+                val open by app.lock.open.collectAsStateWithLifecycle()
+                val keep = rememberSaveableStateHolder()
+                // What was being typed is kept while the app is locked.
+                if (settings.lock && !open) LockScreen(app) else keep.SaveableStateProvider("app") {
+                    Root(app) { tag ->
+                        if (tag != app.prefs.settings.value.language) { app.prefs.update { it.copy(language = tag) }; recreate() }
+                    }
+                    StartupDialogs(app)
                 }
-                StartupDialogs(app)
+                LaunchedEffect(settings.lock) { if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!settings.lock) }
             }
         }
     }
+
+    override fun onStart() { super.onStart(); app.lock.back() }
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) app.lock.leave() }
 }
 
 /** The main screens. The gallery has a place in the bar only when the tools are switched off; otherwise it is under More. */
@@ -170,6 +180,8 @@ private fun Root(app: App, onLanguage: (String) -> Unit) {
                     "paper" -> PaperScreen(app, shop, id(1), today, m, nav)
                     "editpaper" -> PaperForm(app, shop, id(1), today, m, nav)
                     "item" -> ItemForm(app, shop, id(1), p[2].toInt(), m, nav)
+                    "summary" -> SummaryScreen(shop, today, m, nav)
+                    "dues" -> DuesScreen(app, shop, today, m, nav)
                     "defaults" -> DefaultsScreen(app, shop, m, nav)
                     "day" -> DayScreen(app, shop, id(1), id(2), m, nav)
                     "slip" -> SlipScreen(app, shop, id(1), Week.of(day(id(2)), shop.payDay), today, m, nav)

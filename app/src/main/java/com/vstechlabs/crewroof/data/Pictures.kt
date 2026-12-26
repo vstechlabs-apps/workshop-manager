@@ -102,6 +102,9 @@ object Pictures {
         b.recycle(); return out
     }
 
+    /** An empty place where the camera app may put one photo. It goes away with the other shared files. */
+    fun shot(ctx: Context): Uri = uri(ctx, File(ctx.cacheDir, "share/shot-${UUID.randomUUID()}.jpg").apply { parentFile?.mkdirs() })
+
     /** Writes one file for sharing and opens the share sheet. */
     suspend fun shareFile(ctx: Context, name: String, type: String, write: (java.io.OutputStream) -> Unit): Boolean {
         val u = withContext(Dispatchers.IO) {

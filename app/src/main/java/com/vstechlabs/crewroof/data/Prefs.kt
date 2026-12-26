@@ -22,6 +22,10 @@ data class Settings(
     val stamp: Boolean = true,
     /** When the last backup was made; 0 = never. */
     val backup: Long = 0,
+    /** Folder for automatic copies, empty = off; when the last one was made, and whether it failed. */
+    val autoFolder: String = "", val autoLast: Long = 0, val autoFailed: Boolean = false,
+    /** Ask for the phone's fingerprint or PIN. */
+    val lock: Boolean = false,
 )
 
 /** How the app looks and behaves on this phone. The shop's records are in [Store]. */
@@ -32,16 +36,19 @@ class Prefs(context: Context) {
         Settings(
             sp.getString("dark", d.dark)!!, sp.getString("theme", d.theme)!!, sp.getString("language", d.language)!!,
             sp.getString("slipLanguage", d.slipLanguage)!!, sp.getString("paperLanguage", d.paperLanguage)!!, sp.getBoolean("stamp", d.stamp), sp.getLong("backup", d.backup),
+            sp.getString("autoFolder", d.autoFolder)!!, sp.getLong("autoLast", d.autoLast), sp.getBoolean("autoFailed", d.autoFailed), sp.getBoolean("lock", d.lock),
         )
     })
     val settings: StateFlow<Settings> = flow
 
+    @Synchronized
     fun update(change: (Settings) -> Settings) {
         val s = change(flow.value)
         flow.value = s
         sp.edit {
             putString("dark", s.dark); putString("theme", s.theme); putString("language", s.language)
             putString("slipLanguage", s.slipLanguage); putString("paperLanguage", s.paperLanguage); putBoolean("stamp", s.stamp); putLong("backup", s.backup)
+            putString("autoFolder", s.autoFolder); putLong("autoLast", s.autoLast); putBoolean("autoFailed", s.autoFailed); putBoolean("lock", s.lock)
         }
     }
 
