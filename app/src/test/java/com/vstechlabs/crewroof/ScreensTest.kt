@@ -233,6 +233,14 @@ class ScreensTest {
         tap("Transport"); type("Amount", "2000"); tap("Save"); assertEquals(55635_00L, Office.price(shop, shop.sites.last())); tap("Make a bill"); see("Total"); assertEquals(55635_00L, Office.sum(shop.papers.last()).total)
     }
 
+    /** The lines of the message must add up to the price the client is told. */
+    @Test fun messageShowsDiscountAndGst() {
+        var s = Office.save(Sample.shop(), Paper(0, PaperKind.QUOTE, 0, "Asha", "", "Roofing", 1, listOf(Item("Roofing", Units.SQFT, "", 0, 85_00)), gst = 18, discount = 500_00)); s = Office.accept(s, s.papers.last().id)
+        s = Office.setPart(s, s.rates.last().id, -1, Measure("", "10 x 10", 100_00)); val x = s.sites.last(); val price = Office.price(s, x)!!; assertEquals(8000_00L, price)
+        val m = measureMessage(app, s, x, price); assertTrue(m, "= ₹8,500\nDiscount: " + Rupee.text(-500_00) + "\nPrice by measurement: ₹8,000 + GST 18%" in m)
+        val p = PaperText.measured(app, s, x, Sample.today, price); assertEquals(listOf("Discount" to Rupee.text(-500_00)), p.sums); assertTrue(p.foot.any { "GST 18%" in it })
+    }
+
     @Test fun quotationMeasuredLater() {
         fill(Sample.shop()); start(); tap("More"); tap("Quotations and bills"); icon("New quotation"); type("Client", "Asha"); tap("Save"); tap("+ Add a line"); type("What is it for?", "Roofing sheet"); tap("Measured at the end"); type("Price for one", "85"); tap("Save"); see("₹85 per sq ft, measured at the end"); paint("49-open-quote")
         val only = PaperText.of(app, shop, shop.papers.last()); assertEquals("After measuring", only.total.second); val both = PaperText.of(app, shop, shop.papers.last().let { it.copy(items = it.items + Item("Gate", Units.LUMP, "", 100, 5000_00)) }); assertTrue(both.foot.any { "not in this total" in it }); keep(SheetPaint.bitmap(both), "50-open-sheet")

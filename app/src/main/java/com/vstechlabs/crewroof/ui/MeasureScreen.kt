@@ -81,8 +81,10 @@ fun measureMessage(ctx: Context, shop: Shop, s: Site, price: Long): String {
     val lines = Office.rates(shop, s.id).map { x ->
         if (x.unit == Units.LUMP) "${x.name}: ${Rupee.text(x.rate)}" else "${x.name}: ${Office.quantity(Office.measured(x))} ${word(ctx, x.unit)} × ${Rupee.text(x.rate)} = ${Rupee.text(Office.amount(x))}"
     }
+    val less = price - Office.rates(shop, s.id).sumOf(Office::amount)
+    val discount = if (less != 0L) ctx.getString(R.string.discount) + ": " + Rupee.text(less) else ""
     val total = ctx.getString(R.string.price_measured) + ": " + Rupee.text(price) + if (gst > 0) " + GST $gst%" else ""
-    return (listOf(ctx.getString(R.string.measure_hello, s.client)) + lines + total + listOf(shop.name, shop.phone).filter { it.isNotEmpty() }.joinToString(", ")).filter { it.isNotEmpty() }.joinToString("\n")
+    return (listOf(ctx.getString(R.string.measure_hello, s.client)) + lines + discount + total + listOf(shop.name, shop.phone).filter { it.isNotEmpty() }.joinToString(", ")).filter { it.isNotEmpty() }.joinToString("\n")
 }
 
 /** What is paid by its size, and at what rate. */
