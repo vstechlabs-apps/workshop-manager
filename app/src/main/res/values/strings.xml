@@ -254,7 +254,7 @@
     <string name="unit_lump">lump sum</string>
     <string name="own_unit">Another unit</string>
     <string name="quantity">How much</string>
-    <string name="quantity_hint">A number, or a size such as 12 x 6</string>
+    <string name="quantity_hint">A number, or a size such as 12 x 6 or 12\' 6 x 6</string>
     <string name="price_for_one">Price for one</string>
     <string name="remove_line">Remove this line</string>
     <string name="for_whom">For</string>
@@ -325,6 +325,44 @@
     <string name="restore_folder">Restore from the folder</string>
     <string name="restore_folder_note">The newest automatic copy, with its photos</string>
     <string name="folder_bad">No CrewRoof copies were found in this folder</string>
+    <string name="fixed_price">Fixed price</string>
+    <string name="by_measure">By measurement</string>
+    <string name="by_measure_note">Agree a rate such as ₹85 per sq ft now, and measure when the work is done. After saving, add the rate.</string>
+    <string name="measured_work">Rates and measurements</string>
+    <string name="add_rate">Add a rate</string>
+    <string name="rate_per">%1$s per %2$s</string>
+    <string name="rate_open">%1$s per %2$s, measured at the end</string>
+    <string name="rate_total">%1$s, total</string>
+    <string name="measure_it">Measure</string>
+    <string name="measured">Measured</string>
+    <string name="not_measured">Not measured yet. The profit shows after measuring.</string>
+    <string name="not_all_measured">Not everything is measured yet</string>
+    <string name="price_measured">Price by measurement</string>
+    <string name="tell_client">Tell the client</string>
+    <string name="measure_hello">Hello %1$s, the work is measured:</string>
+    <string name="unit_clears">Another unit clears what was measured</string>
+    <string name="no_parts">Nothing measured yet. Add each part, for example the front slope and the back slope.</string>
+    <string name="add_part">Add a part</string>
+    <string name="part_no">Part %1$d</string>
+    <string name="take_off">Taken off %1$d</string>
+    <string name="add_area">Add</string>
+    <string name="take_off_area">Take off</string>
+    <string name="part_name">Name of the part (optional)</string>
+    <string name="part_name_hint">Example: Front slope, opening</string>
+    <string name="length">Length</string>
+    <string name="width">Width</string>
+    <string name="in_feet">%1$s, ft</string>
+    <string name="in_inches">inches</string>
+    <string name="under_twelve">Below 12</string>
+    <string name="how_many">How many of this size</string>
+    <string name="how_many_hint">Empty = 1</string>
+    <string name="save_next">Save, next one</string>
+    <string name="size_known">Size known</string>
+    <string name="measured_later">Measured at the end</string>
+    <string name="after_measuring">After measuring</string>
+    <string name="open_note">Work that is measured at the end is not in this total.</string>
+    <string name="measurements">Measurements</string>
+    <string name="gst_extra">GST %1$d%% is added on the bill.</string>
     <string name="work_gate">Gate</string>
     <string name="work_grill">Grill</string>
     <string name="work_car_porch">Car porch</string>
@@ -410,6 +448,7 @@
     <string name="crash_text">You can copy the details and send them to us. They hold no names and no amounts.</string>
     <string name="crash_copy">Copy details</string>
     <string-array name="tips">
+        <item>Roofing by the sq ft|On the site choose *By measurement*. Add the rate now and *measure* when the work is done.</item>
         <item>Money to collect|*More → Who owes us* lists the balances. *Remind* writes the message for you.</item>
         <item>Tool rent|Usual for *labour-only* jobs. Switch it on or off on each *site*.</item>
         <item>Sizes in a quotation|Type *12 x 6* and the app works out 72 sq ft</item>
@@ -429,6 +468,10 @@
         <item>Records stay on *this phone*, so make backups</item>
         <item>A backup file is *not locked*: whoever has it can read the wages</item>
         <item>Shared photos carry no location and no client name</item>
+    </string-array>
+    <string-array name="new_4">
+        <item>*Rate per sq ft, measured at the end*: for roofing and similar work. Agree the rate, measure in feet and inches, and the app works out the price</item>
+        <item>*Tell the client*: the measurements as a message or PDF</item>
     </string-array>
     <string-array name="new_3">
         <item>*Automatic backup* into a folder you choose</item>

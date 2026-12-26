@@ -102,13 +102,15 @@ fun SiteScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modif
                     Figure(Rupee.text(x.spent), stringResource(R.string.spent), Modifier.weight(1f), strong = profit == null)
                     x.income?.let { Figure(Rupee.text(it), stringResource(R.string.income), Modifier.weight(1f)) }
                 }
-                if (x.income == null) Text(stringResource(R.string.no_price), style = MaterialTheme.typography.bodySmall)
+                if (x.income == null) Text(stringResource(if (s.measured) R.string.not_measured else R.string.no_price), style = MaterialTheme.typography.bodySmall)
             }
             Row(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
                 Tag(stringResource(if (s.labourOnly) R.string.labour_only else R.string.quotation))
                 if (s.done) Tag(stringResource(R.string.finished))
             }
             if (s.note.isNotEmpty()) Panel { Text(s.note) }
+
+            if (s.measured) MeasuredWork(app, shop, s, today, nav)
 
             Panel {
                 Text(stringResource(R.string.costs), style = MaterialTheme.typography.titleMedium)
@@ -197,6 +199,7 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
     var work by rememberSaveable { mutableStateOf(old?.work ?: shop.works.first()) }
     var labour by rememberSaveable { mutableStateOf(old?.labourOnly ?: false) }
     var price by rememberSaveable { mutableStateOf(old?.price?.takeIf { it > 0 }?.let(Rupee::typed) ?: "") }
+    var measured by rememberSaveable { mutableStateOf(old?.measured ?: false) }
     /** Null = as usual for the kind of job, until the owner decides otherwise. */
     var rent by rememberSaveable { mutableStateOf(old?.rent) }
     var sure by remember { mutableStateOf(false) }
@@ -215,7 +218,9 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
             }
             Panel {
                 Segments(listOf(false to stringResource(R.string.quotation), true to stringResource(R.string.labour_only)), labour) { labour = it; rent = null }
-                MoneyField(stringResource(R.string.agreed_price), price, last = true, hint = stringResource(R.string.agreed_price_hint)) { price = it }
+                Segments(listOf(false to stringResource(R.string.fixed_price), true to stringResource(R.string.by_measure)), measured) { measured = it }
+                if (measured) Text(stringResource(R.string.by_measure_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else MoneyField(stringResource(R.string.agreed_price), price, last = true, hint = stringResource(R.string.agreed_price_hint)) { price = it }
                 if (shop.useTools) {
                     Text(stringResource(R.string.rent_on_bill), style = MaterialTheme.typography.titleSmall)
                     Segments(listOf(true to stringResource(R.string.include), false to stringResource(R.string.leave_out)), rent ?: labour) { rent = it }
@@ -224,10 +229,13 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
             }
         }
         MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), client.isNotBlank()) {
+            var made = 0L
             app.store.update {
-                Book.saveSite(it, (it.site(id) ?: Site(0, "", "")).copy(client = client.trim(), work = work, place = place.trim(), phone = phone.trim(), note = note.trim(), labourOnly = labour, price = Rupee.parse(price) ?: 0, rent = rent ?: labour))
+                made = it.nextId
+                Book.saveSite(it, (it.site(id) ?: Site(0, "", "")).copy(client = client.trim(), work = work, place = place.trim(), phone = phone.trim(), note = note.trim(), labourOnly = labour, price = Rupee.parse(price) ?: 0, rent = rent ?: labour, measured = measured))
             }
-            nav.back()
+            // The rates come next.
+            if (old == null && measured) nav.swap("site/$made") else nav.back()
         }
     }
     if (sure) Sure(stringResource(R.string.delete_name, client), null, stringResource(R.string.delete), { sure = false }) { nav.back(); nav.back(); app.store.update { Book.deleteSite(it, id) } }

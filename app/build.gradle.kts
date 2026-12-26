@@ -12,8 +12,8 @@ android {
         applicationId = "com.vstechlabs.crewroof" // permanent once uploaded to Play
         minSdk = 28 // ImageDecoder turns photos upright by itself
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     // The repo is public for now, so no key is in it: test builds are signed with the key Android's tools make on the build machine.

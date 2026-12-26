@@ -121,9 +121,9 @@ fun PaperScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modi
     Column(modifier.imePadding()) {
         ScreenTitle(p.title(), p.client, nav::back) { RoundButton(Ic.EDIT, stringResource(R.string.edit)) { nav.editPaper(id) } }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 20.dp), Arrangement.spacedBy(12.dp)) {
-            if (p.items.any { it.rate == 0L }) Warning(stringResource(R.string.price_missing))
+            if (p.items.any { it.rate == 0L || (p.kind == PaperKind.BILL && Office.open(it)) }) Warning(stringResource(R.string.price_missing))
             Column {
-                p.items.forEachIndexed { i, it -> CardRow(it.name.ifEmpty { "–" }, itemLine(it), { nav.item(id, i) }) { Text(Rupee.text(Office.amount(it)), style = MaterialTheme.typography.titleSmall) } }
+                p.items.forEachIndexed { i, it -> CardRow(it.name.ifEmpty { "–" }, itemLine(it), { nav.item(id, i) }) { Text(if (Office.open(it)) "–" else Rupee.text(Office.amount(it)), style = MaterialTheme.typography.titleSmall) } }
                 SoftButton("+ " + stringResource(R.string.add_line), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { nav.item(id, -1) }
             }
             Panel {
@@ -135,7 +135,7 @@ fun PaperScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modi
                 if (money != null && p.site != 0L) Pair2(stringResource(R.string.received), Rupee.text(money.received))
             }
             if (p.kind == PaperKind.QUOTE) {
-                if (p.site == 0L) SoftButton(stringResource(R.string.client_agreed), Modifier.fillMaxWidth().padding(horizontal = 16.dp), x.taxable > 0) { app.store.update { Office.accept(it, id) }; app.store.shop.value.paper(id)?.let { nav.site(it.site) } }
+                if (p.site == 0L) SoftButton(stringResource(R.string.client_agreed), Modifier.fillMaxWidth().padding(horizontal = 16.dp), x.taxable > 0 || p.items.any(Office::open)) { app.store.update { Office.accept(it, id) }; app.store.shop.value.paper(id)?.let { nav.site(it.site) } }
                 else if (shop.site(p.site) != null) SoftButton(stringResource(R.string.open_site), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { nav.site(p.site) }
             }
             SectionLabel(stringResource(R.string.how_it_looks))
@@ -154,10 +154,13 @@ fun PaperScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modi
 
 /** How the amount of a line came about. */
 @Composable
-fun itemLine(i: Item): String = if (i.unit == Units.LUMP) word(i.unit) else quantityText(i, word(i.unit)) + " × " + Rupee.text(i.rate)
+fun itemLine(i: Item): String = if (i.unit == Units.LUMP) word(i.unit) else if (Office.open(i)) stringResource(R.string.rate_open, Rupee.text(i.rate), word(i.unit)) else quantityText(i, word(i.unit)) + " × " + Rupee.text(i.rate)
 
 /** "12 × 6 = 72 sq ft" when a size was typed, else "72 sq ft". */
-fun quantityText(i: Item, unit: String): String = (if (i.size.any { it in "xX×*" }) i.size.replace(Regex("\\s*[xX×*]\\s*"), " × ").trim() + " = " else "") + Office.quantity(i.quantity) + " " + unit
+fun quantityText(i: Item, unit: String): String = (if (i.size.any { it in "xX×*" }) sizeText(i.size) + " = " else "") + Office.quantity(i.quantity) + " " + unit
+
+/** A typed size with proper times signs. */
+fun sizeText(size: String): String = size.replace(Regex("\\s*[xX×*]\\s*"), " × ").trim()
 
 /** One line: what, how much, and at what price. */
 @Composable
@@ -167,11 +170,13 @@ fun ItemForm(app: App, shop: Shop, paper: Long, at: Int, modifier: Modifier, nav
     var unit by rememberSaveable { mutableStateOf(old?.unit ?: Units.SQFT) }
     var size by rememberSaveable { mutableStateOf(old?.size ?: "") }
     var rate by rememberSaveable { mutableStateOf(old?.takeIf { it.rate > 0 }?.let { Rupee.typed(it.rate) } ?: "") }
-    var own by rememberSaveable { mutableStateOf("") }
-    val lump = unit == Units.LUMP
-    val quantity = if (lump) 100L else Office.size(size)
+    /** Agreed by its rate now, measured when the work is done. Only a quotation can leave that open. */
+    val quote = shop.paper(paper)?.kind == PaperKind.QUOTE
+    var later by rememberSaveable { mutableStateOf(quote && old != null && Office.open(old)) }
+    val lump = unit == Units.LUMP; val open = later && !lump
+    val quantity = if (lump) 100L else if (open) 0L else Office.size(size)
     val paise = Rupee.parse(rate) ?: 0
-    val item = Item(name.trim(), unit, if (lump) "" else size.trim(), quantity ?: 0, paise)
+    val item = Item(name.trim(), unit, if (lump || open) "" else size.trim(), quantity ?: 0, paise)
     Column(modifier.imePadding()) {
         ScreenTitle(stringResource(R.string.line), onBack = nav::back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
@@ -181,20 +186,16 @@ fun ItemForm(app: App, shop: Shop, paper: Long, at: Int, modifier: Modifier, nav
                 if (known.isNotEmpty() && old == null) Choices(known.map { it to "${it.name} · ${Rupee.text(it.rate)}" }, null) { k -> name = k.name; unit = k.unit; rate = Rupee.typed(k.rate) }
             }
             Panel {
-                Text(stringResource(R.string.unit), style = MaterialTheme.typography.titleSmall)
-                Choices(Book.choices(Units.ALL, unit).map { it to word(it) }, unit) { unit = it }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Field(stringResource(R.string.own_unit), own, Modifier.weight(1f)) { own = it }
-                    RoundButton(Ic.TICK, stringResource(R.string.add_name, stringResource(R.string.own_unit)), MaterialTheme.colorScheme.primaryContainer, enabled = Book.entry(own).isNotEmpty()) { unit = Book.entry(own); own = "" }
-                }
+                UnitChoice(unit) { unit = it }
             }
             Panel {
-                if (!lump) Field(stringResource(R.string.quantity), size, hint = if (quantity != null && size.any { it in "xX×*" }) "= " + Office.quantity(quantity) + " " + word(unit) else stringResource(R.string.quantity_hint)) { size = it.take(40) }
+                if (quote && !lump) Segments(listOf(false to stringResource(R.string.size_known), true to stringResource(R.string.measured_later)), later) { later = it }
+                if (!lump && !open) Field(stringResource(R.string.quantity), size, hint = if (quantity != null && size.any { it in "xX×*" }) "= " + Office.quantity(quantity) + " " + word(unit) else stringResource(R.string.quantity_hint)) { size = it.take(40) }
                 MoneyField(stringResource(if (lump) R.string.amount else R.string.price_for_one), rate, last = true) { rate = it }
-                Pair2(stringResource(R.string.amount), Rupee.text(Office.amount(item)), strong = true)
+                if (!open) Pair2(stringResource(R.string.amount), Rupee.text(Office.amount(item)), strong = true)
             }
             if (old != null) TextButton({ nav.back(); app.store.update { Office.removeItem(it, paper, at) } }, Modifier.padding(horizontal = 16.dp)) { Text(stringResource(R.string.remove_line)) }
         }
-        MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), item.name.isNotEmpty() && item.quantity > 0 && paise > 0) { app.store.update { Office.setItem(it, paper, at, item) }; nav.back() }
+        MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), item.name.isNotEmpty() && (open || item.quantity > 0) && paise > 0) { app.store.update { Office.setItem(it, paper, at, item) }; nav.back() }
     }
 }

@@ -15,8 +15,10 @@ import com.vstechlabs.crewroof.logic.Paper
 import com.vstechlabs.crewroof.logic.PaperKind
 import com.vstechlabs.crewroof.logic.Rupee
 import com.vstechlabs.crewroof.logic.Shop
+import com.vstechlabs.crewroof.logic.Site
 import com.vstechlabs.crewroof.logic.Units
 import java.io.OutputStream
+import java.time.LocalDate
 
 /** The words and figures of a quotation or bill, in the language of the client. */
 class PaperText(
@@ -36,20 +38,39 @@ class PaperText(
             val got = if (bill && p.site != 0L) s.receipts.filter { it.site == p.site }.sumOf { it.amount } else 0
             // Several bills for one site share its payments, so the balance is only shown when there is one.
             val alone = s.papers.count { it.kind == PaperKind.BILL && it.site == p.site } == 1
+            val open = p.items.any(Office::open)
             return PaperText(
-                listOf(s.name.ifEmpty { t(R.string.app_name) }, s.address, s.phone, if (s.gstin.isEmpty()) "" else "GSTIN ${s.gstin}").filter { it.isNotEmpty() },
+                head(ctx, s),
                 t(if (bill) R.string.bill else R.string.quotation), p.code, day(p.date).text(l, "d MMM yyyy"), listOf(p.client, p.place).filter { it.isNotEmpty() },
                 listOf(t(R.string.for_whom), t(R.string.work), t(R.string.amount)),
-                p.items.map { i -> Row(i.name, if (i.unit == Units.LUMP) "" else quantityText(i, word(ctx, i.unit)) + " × " + Rupee.text(i.rate), Rupee.text(Office.amount(i))) },
+                p.items.map { i -> Row(i.name, if (i.unit == Units.LUMP) "" else if (Office.open(i)) t(R.string.rate_open, Rupee.text(i.rate), word(ctx, i.unit)) else quantityText(i, word(ctx, i.unit)) + " × " + Rupee.text(i.rate), if (Office.open(i)) "–" else Rupee.text(Office.amount(i))) },
                 buildList {
                     if (x.discount > 0 || p.gst > 0 || x.rounding != 0L) add(t(R.string.subtotal) to Rupee.text(x.lines))
                     if (x.discount > 0) add(t(R.string.discount) to Rupee.text(-x.discount))
                     if (p.gst > 0) for (n in listOf("CGST", "SGST")) add("$n ${Office.quantity(p.gst * 50L)}%" to Rupee.text(x.halfTax))
                     if (x.rounding != 0L) add(t(R.string.round_off) to Rupee.text(x.rounding))
                 },
-                t(R.string.total) to Rupee.text(x.total),
+                t(R.string.total) to if (open && x.total == 0L) t(R.string.after_measuring) else Rupee.text(x.total),
                 if (got > 0 && alone) listOf(t(R.string.received) to Rupee.text(got), t(R.string.balance_due) to Rupee.text((x.total - got).coerceAtLeast(0))) else emptyList(),
-                listOf(p.note, if (bill && s.payTo.isNotEmpty()) t(R.string.pay_to_line, s.payTo) else "", s.terms).filter { it.isNotEmpty() },
+                listOf(if (open && x.total > 0) t(R.string.open_note) else "", p.note, if (bill && s.payTo.isNotEmpty()) t(R.string.pay_to_line, s.payTo) else "", s.terms).filter { it.isNotEmpty() },
+            )
+        }
+
+        private fun head(ctx: Context, s: Shop) = listOf(s.name.ifEmpty { ctx.getString(R.string.app_name) }, s.address, s.phone, if (s.gstin.isEmpty()) "" else "GSTIN ${s.gstin}").filter { it.isNotEmpty() }
+
+        /** Every part that was measured at a site, so the client can check it with his own tape. */
+        fun measured(ctx: Context, s: Shop, x: Site, today: LocalDate, price: Long): PaperText {
+            fun t(id: Int, vararg a: Any) = ctx.getString(id, *a)
+            val gst = Office.gst(s, x.id); val all = Office.rates(s, x.id); val sum = all.sumOf(Office::amount)
+            val rows = all.flatMap { r ->
+                val unit = word(ctx, r.unit)
+                if (r.unit == Units.LUMP) listOf(Row(r.name, "", Rupee.text(r.rate)))
+                else r.parts.mapIndexed { i, p -> Row(p.name.ifEmpty { t(if (p.off) R.string.take_off else R.string.part_no, i + 1) }, sizeText(p.size), (if (p.off) "−" else "") + Office.quantity(p.quantity) + " $unit") } +
+                    Row(t(R.string.rate_total, r.name), Office.quantity(Office.measured(r)) + " $unit × " + Rupee.text(r.rate), Rupee.text(Office.amount(r)))
+            }
+            return PaperText(
+                head(ctx, s), t(R.string.measurements), "", today.text(ctx.resources.configuration.locales[0], "d MMM yyyy"), listOf(x.client, x.place).filter { it.isNotEmpty() }, listOf(t(R.string.for_whom), t(R.string.work), t(R.string.amount)),
+                rows, if (sum != price) listOf(t(R.string.discount) to Rupee.text(price - sum)) else emptyList(), t(R.string.price_measured) to Rupee.text(price), emptyList(), listOf(if (gst > 0) t(R.string.gst_extra, gst) else "").filter { it.isNotEmpty() },
             )
         }
     }
@@ -85,7 +106,7 @@ object SheetPaint {
 
     private fun pieces(t: PaperText): List<Piece> = buildList {
         val name = block(t.shop[0], paint(46f, AMBER, bold = true), INNER); val about = block(t.shop.drop(1).joinToString("\n"), paint(28f, 0xFFD3D9E1.toInt()), INNER)
-        val title = block(t.title, paint(52f, 0xFFFFFFFF.toInt(), bold = true), INNER * 0.55f); val number = block(t.number + "\n" + t.date, paint(30f, 0xFFFFFFFF.toInt()), INNER * 0.42f, right = true)
+        val title = block(t.title, paint(52f, 0xFFFFFFFF.toInt(), bold = true), INNER * 0.55f); val number = block(listOf(t.number, t.date).filter { it.isNotEmpty() }.joinToString("\n"), paint(30f, 0xFFFFFFFF.toInt()), INNER * 0.42f, right = true)
         val top = 50f + name.height + 8 + about.height + 36; val head = top + maxOf(title.height, number.height) + 40
         add(Piece(head + 36) { c, y ->
             c.drawRect(0f, y, WIDTH.toFloat(), y + head, Paint().apply { color = INK })

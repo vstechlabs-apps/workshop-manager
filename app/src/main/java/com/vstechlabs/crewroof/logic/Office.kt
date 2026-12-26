@@ -29,6 +29,8 @@ data class PeriodSum(val labour: Long, val materials: Long, val transport: Long,
 object Office {
     fun amount(i: Item): Long = Pay.share(i.rate, i.quantity, 100).coerceAtMost(Rupee.MAX)
 
+    fun size(typed: String): Long? = Tape.size(typed)
+
     fun sum(p: Paper): PaperSum {
         val lines = p.items.sumOf(::amount)
         val off = p.discount.coerceIn(0, lines)
@@ -40,17 +42,44 @@ object Office {
     /** Bills are paid in full rupees: half a rupee and more goes up. */
     private fun rupees(paise: Long) = (paise + 50) / 100 * 100
 
-    /** "12 x 6", "12×6×2" or "72.5" as hundredths. Null when it isn't a size, or is too large to be one. */
-    fun size(typed: String): Long? {
-        val parts = typed.lowercase().split('x', '×', '*').map { it.trim() }
-        if (parts.size > 4 || parts.any { !Regex("\\d{1,6}(\\.\\d{0,3})?").matches(it) }) return null
-        val n = parts.fold(java.math.BigDecimal.ONE) { a, p -> a * p.trimEnd('.').toBigDecimal() }.setScale(2, java.math.RoundingMode.HALF_UP)
-        return if (n > java.math.BigDecimal(9_999_999)) null else n.movePointRight(2).toLong()
-    }
-
     fun quantity(hundredths: Long): String = java.math.BigDecimal.valueOf(hundredths, 2).stripTrailingZeros().toPlainString().let { t -> Rupee.group(t.substringBefore('.')) + if ('.' in t) "." + t.substringAfter('.') else "" }
 
+    // ---- work that is measured at the end
+
+    /** Everything measured for a rate, with what is taken off; never below nothing. */
+    fun measured(x: Rate): Long = x.parts.sumOf { if (it.off) -it.quantity else it.quantity }.coerceAtLeast(0)
+    fun amount(x: Rate): Long = Pay.share(x.rate, measured(x), 100).coerceAtMost(Rupee.MAX)
+    fun rates(s: Shop, site: Long) = s.rates.filter { it.site == site }
+
+    /** The price of the work before GST: what was agreed, or what the measuring came to. Null while that isn't known. */
+    fun price(s: Shop, x: Site): Long? {
+        if (!x.measured) return x.price.takeIf { it > 0 }
+        val all = rates(s, x.id)
+        // One rate not measured yet would make the whole price, and the profit, look too small.
+        if (all.isEmpty() || all.any { measured(it) == 0L }) return null
+        return (all.sumOf(::amount) - (quoteOf(s, x.id)?.discount ?: 0)).coerceAtLeast(0)
+    }
+
+    /** GST percent of the quotation this site came from. */
+    fun gst(s: Shop, site: Long) = quoteOf(s, site)?.gst ?: 0
+
+    /** Adds a rate (id 0) or changes one. A lump sum has nothing to measure, so it counts as done. */
+    fun saveRate(s: Shop, x: Rate): Shop {
+        val y = if (x.unit == Units.LUMP) x.copy(parts = listOf(Measure("", "", 100))) else x
+        return if (y.id == 0L) s.copy(rates = s.rates + y.copy(id = s.nextId), nextId = s.nextId + 1) else s.copy(rates = s.rates.map { if (it.id == y.id) y else it })
+    }
+
+    /** Another unit makes the old measurements meaningless. */
+    fun changeRate(old: Rate, name: String, unit: String, rate: Long) = old.copy(name = name, unit = unit, rate = rate, parts = if (unit == old.unit) old.parts else emptyList())
+    fun removeRate(s: Shop, id: Long) = s.copy(rates = s.rates.filter { it.id != id })
+
+    /** Puts a part in: at [at], or at the end when there is no such part. */
+    fun setPart(s: Shop, rate: Long, at: Int, m: Measure): Shop = s.rate(rate)?.let { x -> saveRate(s, x.copy(parts = if (at in x.parts.indices) x.parts.mapIndexed { n, p -> if (n == at) m else p } else x.parts + m)) } ?: s
+    fun removePart(s: Shop, rate: Long, at: Int): Shop = s.rate(rate)?.let { x -> saveRate(s, x.copy(parts = x.parts.filterIndexed { n, _ -> n != at })) } ?: s
+
     // ---- quotations and bills
+
+    fun open(i: Item) = i.quantity == 0L && i.rate > 0
 
     private fun next(s: Shop, k: PaperKind) = (s.papers.filter { it.kind == k }.maxOfOrNull { it.number } ?: 0) + 1
 
@@ -69,7 +98,11 @@ object Office {
         val p = s.paper(paper) ?: return s
         if (p.kind != PaperKind.QUOTE || p.site != 0L) return s
         val id = s.nextId
-        return save(Book.saveSite(s, Site(0, p.client, p.work, p.place, price = sum(p).taxable)), p.copy(site = id))
+        val byTape = p.items.any(::open)
+        val made = save(Book.saveSite(s, Site(0, p.client, p.work, p.place, price = if (byTape) 0 else sum(p).taxable, measured = byTape)), p.copy(site = id))
+        if (!byTape) return made
+        // Lines whose size is known already are measured; the others wait.
+        return p.items.fold(made) { a, i -> saveRate(a, Rate(0, id, i.name, i.unit, i.rate, if (open(i)) emptyList() else listOf(Measure("", i.size, i.quantity)))) }
     }
 
     /** Lines typed before, newest first and each name once, so a price needn't be remembered. */
@@ -89,8 +122,9 @@ object Office {
      */
     fun bill(s: Shop, site: Long, today: Long, w: Words): Paper? {
         val x = s.site(site) ?: return null
-        val quote = quoteOf(s, site)?.takeIf { sum(it).taxable == x.price }
+        val quote = quoteOf(s, site)?.takeIf { !x.measured && sum(it).taxable == x.price }
         val work = when {
+            x.measured -> rates(s, site).map { Item(it.name, it.unit, "", measured(it), it.rate) }
             quote != null -> quote.items
             x.price > 0 -> listOf(Item(w.work, Units.LUMP, "", 100, x.price))
             else -> {
@@ -100,7 +134,7 @@ object Office {
         }
         val rent = rents(s, x, today).map { (y, days) -> Item(w.rent(s.tool(y.tool)!!), Units.DAY, "$days", days * 100L, y.rent) }
         val spends = s.spends.filter { it.site == site && it.billed }.sortedBy { it.date }.map { Item(listOf(it.name, it.quantity).filter { t -> t.isNotEmpty() }.joinToString(", "), Units.LUMP, "", 100, it.amount) }
-        return Paper(0, PaperKind.BILL, 0, x.client, x.place, x.work, today, work + rent + spends, quoteOf(s, site)?.gst ?: 0, quote?.discount ?: 0, "", site)
+        return Paper(0, PaperKind.BILL, 0, x.client, x.place, x.work, today, work + rent + spends, quoteOf(s, site)?.gst ?: 0, (if (x.measured) quoteOf(s, site) else quote)?.discount ?: 0, "", site)
     }
 
     private fun rents(s: Shop, x: Site, today: Long): List<Pair<Stay, Int>> =
@@ -115,7 +149,7 @@ object Office {
         val rent = rents(s, x, today).sumOf { (y, days) -> y.rent * days }
         val billed = spends.filter { it.billed }.sumOf { it.amount }
         val bills = s.papers.filter { it.kind == PaperKind.BILL && it.site == id }.map(::sum)
-        val income = if (bills.isNotEmpty()) bills.sumOf { it.taxable } else if (x.price > 0) x.price + rent + billed else null
+        val income = if (bills.isNotEmpty()) bills.sumOf { it.taxable } else price(s, x)?.let { it + rent + billed }
         val total = if (bills.isNotEmpty()) bills.sumOf { it.total } else income?.let { it + 2 * Pay.share(it, (quoteOf(s, id)?.gst ?: 0).toLong(), 200) }?.let(::rupees)
         return SiteSum(
             Pay.labour(s, id).sumOf { it.cost }, of(SpendKind.MATERIAL), of(SpendKind.TRANSPORT), of(SpendKind.OTHER),

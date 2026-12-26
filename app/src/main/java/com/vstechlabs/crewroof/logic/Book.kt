@@ -95,7 +95,7 @@ object Book {
     fun canDeleteSite(s: Shop, id: Long) =
         s.days.none { d -> d.parts.any { it.site == id } } && s.stays.none { it.site == id } && s.spends.none { it.site == id } && s.receipts.none { it.site == id } && s.papers.none { it.site == id }
     fun deleteWorker(s: Shop, id: Long) = if (canDeleteWorker(s, id)) s.copy(workers = s.workers.filter { it.id != id }) else s
-    fun deleteSite(s: Shop, id: Long) = if (canDeleteSite(s, id)) s.copy(sites = s.sites.filter { it.id != id }) else s
+    fun deleteSite(s: Shop, id: Long) = if (canDeleteSite(s, id)) s.copy(sites = s.sites.filter { it.id != id }, rates = s.rates.filter { it.site != id }) else s
 
     /** Says what the business does. Lists the user has changed stay as they are. */
     fun setTrade(s: Shop, t: Trade): Shop {

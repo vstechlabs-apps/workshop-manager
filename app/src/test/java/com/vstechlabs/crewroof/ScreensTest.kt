@@ -217,6 +217,28 @@ class ScreensTest {
         tap("Automatic backup"); tap("Stop"); assertEquals("", app.prefs.settings.value.autoFolder)
     }
 
+    // ---- work measured at the end
+
+    @Test fun roofMeasuredAtTheEnd() {
+        fill(Sample.shop()); start(); tap("Sites"); icon("Add a site"); type("Client", "Mary"); type("Place", "Edappally"); tap("Roofing"); tap("By measurement"); paint("43-by-measure"); tap("Save"); see("Not measured yet", part = true)
+        tap("+ Add a rate"); type("Price for one", "85"); paint("44-rate"); tap("Save"); see("₹85 per sq ft"); tap("Measure"); see("Nothing measured yet", part = true); tap("+ Add a part")
+        nodes("Save").onFirst().assertIsNotEnabled(); type("Name of the part (optional)", "Front slope"); type("Length, ft", "24"); rule.onAllNodes(hasSetTextAction() and hasText("inches")).onFirst().performTextReplacement("14"); idle(); type("Width, ft", "14"); see("Below 12"); nodes("Save").onFirst().assertIsNotEnabled()
+        rule.onAllNodes(hasSetTextAction() and hasText("inches")).onFirst().performTextReplacement("6"); idle(); see("343 sq ft"); paint("45-part"); tap("Save, next one"); type("Length, ft", "24"); type("Width, ft", "12"); type("How many of this size", "2"); tap("Save"); see("919 sq ft")
+        tap("+ Add a part"); tap("Take off"); type("Length, ft", "4"); type("Width, ft", "3"); tap("Save"); see("907 sq ft"); see("₹77,095"); paint("46-measured"); tap("Part 2"); type("How many of this size", ""); tap("Save"); see("619 sq ft"); tap("Taken off 3"); tap("Remove"); see("631 sq ft"); icon("Back")
+        see("Price by measurement"); assertEquals(53635_00L, Office.price(shop, shop.sites.last())); paint("47-measured-site"); icon("Edit"); type("Client's phone (optional)", "0000000000"); tap("Save"); tap("Tell the client")
+        assertEquals("Hello Mary, the work is measured:\nRoofing: 631 sq ft × ₹85 = ₹53,635\nPrice by measurement: ₹53,635\nSample Engineering Works, 00000 00000", shadowOf(activity).nextStartedActivity.data!!.getQueryParameter("text"))
+        tap("PDF"); until("the toast") { ShadowToast.getTextOfLatestToast() == "It could not be shared" }; for (lang in listOf("en", "ml")) keep(SheetPaint.bitmap(PaperText.measured(SlipText.inLanguage(app, lang), shop, shop.sites.last(), Sample.today, 53635_00)), "48-sheet-$lang")
+        tap("+ Add a rate"); type("What is it for?", "Transport"); tap("lump sum"); type("Amount", "1500"); tap("Save"); assertEquals(55135_00L, Office.price(shop, shop.sites.last())); tap("+ Add a rate"); type("What is it for?", "Truss"); tap("kg"); type("Price for one", "120"); tap("Save"); see("Not everything is measured yet")
+        tap("Measure"); tap("+ Add a part"); type("How much", "40.5x"); see("40.5 kg"); tap("Save"); icon("Edit"); tap("running ft"); see("Another unit clears what was measured"); tap("Save"); see("Nothing measured yet", part = true); icon("Edit"); tap("Delete"); tapLast("Delete"); see("Price by measurement")
+        tap("Transport"); type("Amount", "2000"); tap("Save"); assertEquals(55635_00L, Office.price(shop, shop.sites.last())); tap("Make a bill"); see("Total"); assertEquals(55635_00L, Office.sum(shop.papers.last()).total)
+    }
+
+    @Test fun quotationMeasuredLater() {
+        fill(Sample.shop()); start(); tap("More"); tap("Quotations and bills"); icon("New quotation"); type("Client", "Asha"); tap("Save"); tap("+ Add a line"); type("What is it for?", "Roofing sheet"); tap("Measured at the end"); type("Price for one", "85"); tap("Save"); see("₹85 per sq ft, measured at the end"); paint("49-open-quote")
+        val only = PaperText.of(app, shop, shop.papers.last()); assertEquals("After measuring", only.total.second); val both = PaperText.of(app, shop, shop.papers.last().let { it.copy(items = it.items + Item("Gate", Units.LUMP, "", 100, 5000_00)) }); assertTrue(both.foot.any { "not in this total" in it }); keep(SheetPaint.bitmap(both), "50-open-sheet")
+        tap("Client agreed: make it a site"); see("Not measured yet", part = true); assertTrue(shop.sites.last().measured); assertEquals("Roofing sheet", shop.rates.single().name)
+    }
+
     // ---- the whole business
 
     @Test fun duesAndReminder() {

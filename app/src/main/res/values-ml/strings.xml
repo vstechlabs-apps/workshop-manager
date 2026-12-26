@@ -254,7 +254,7 @@
     <string name="unit_lump">മൊത്തം തുക</string>
     <string name="own_unit">വേറെ അളവ്</string>
     <string name="quantity">എത്ര</string>
-    <string name="quantity_hint">സംഖ്യ, അല്ലെങ്കിൽ 12 x 6 പോലെ അളവ്</string>
+    <string name="quantity_hint">സംഖ്യ, അല്ലെങ്കിൽ 12 x 6, 12\' 6 x 6 പോലെ അളവ്</string>
     <string name="price_for_one">ഒന്നിന്റെ വില</string>
     <string name="remove_line">ഈ വരി ഒഴിവാക്കുക</string>
     <string name="for_whom">കസ്റ്റമർ</string>
@@ -325,6 +325,44 @@
     <string name="restore_folder">ഫോൾഡറിൽ നിന്ന് തിരികെ എടുക്കുക</string>
     <string name="restore_folder_note">ഏറ്റവും പുതിയ പകർപ്പ്, ഫോട്ടോകൾ ഉൾപ്പെടെ</string>
     <string name="folder_bad">ഈ ഫോൾഡറിൽ CrewRoof പകർപ്പുകൾ ഇല്ല</string>
+    <string name="fixed_price">ഉറപ്പിച്ച തുക</string>
+    <string name="by_measure">അളവ് അനുസരിച്ച്</string>
+    <string name="by_measure_note">₹85 / ചതുരശ്ര അടി പോലെ നിരക്ക് ഇപ്പോൾ ഉറപ്പിക്കുക, പണി കഴിഞ്ഞ് അളക്കുക. സേവ് ചെയ്ത ശേഷം നിരക്ക് ചേർക്കുക.</string>
+    <string name="measured_work">നിരക്കും അളവും</string>
+    <string name="add_rate">നിരക്ക് ചേർക്കുക</string>
+    <string name="rate_per">%2$s: %1$s</string>
+    <string name="rate_open">%2$s: %1$s, പണി കഴിഞ്ഞ് അളക്കും</string>
+    <string name="rate_total">%1$s, ആകെ</string>
+    <string name="measure_it">അളക്കുക</string>
+    <string name="measured">അളന്നത്</string>
+    <string name="not_measured">അളന്നിട്ടില്ല. അളന്ന ശേഷം ലാഭം കാണാം.</string>
+    <string name="not_all_measured">എല്ലാം അളന്നിട്ടില്ല</string>
+    <string name="price_measured">അളവ് അനുസരിച്ചുള്ള തുക</string>
+    <string name="tell_client">കസ്റ്റമറെ അറിയിക്കുക</string>
+    <string name="measure_hello">നമസ്കാരം %1$s, പണി അളന്നു:</string>
+    <string name="unit_clears">അളവ് മാറ്റിയാൽ അളന്നത് മായും</string>
+    <string name="no_parts">ഒന്നും അളന്നിട്ടില്ല. ഓരോ ഭാഗവും ചേർക്കുക, ഉദാ: മുൻവശം, പിൻവശം.</string>
+    <string name="add_part">ഭാഗം ചേർക്കുക</string>
+    <string name="part_no">ഭാഗം %1$d</string>
+    <string name="take_off">കുറച്ചത് %1$d</string>
+    <string name="add_area">കൂട്ടുക</string>
+    <string name="take_off_area">കുറയ്ക്കുക</string>
+    <string name="part_name">ഭാഗത്തിന്റെ പേര് (വേണമെങ്കിൽ)</string>
+    <string name="part_name_hint">ഉദാഹരണം: മുൻവശം, തുറന്ന ഭാഗം</string>
+    <string name="length">നീളം</string>
+    <string name="width">വീതി</string>
+    <string name="in_feet">%1$s, അടി</string>
+    <string name="in_inches">ഇഞ്ച്</string>
+    <string name="under_twelve">12-ൽ താഴെ</string>
+    <string name="how_many">ഈ അളവിൽ എത്ര എണ്ണം</string>
+    <string name="how_many_hint">ഒഴിച്ചിട്ടാൽ = 1</string>
+    <string name="save_next">സേവ്, അടുത്തത്</string>
+    <string name="size_known">അളവ് അറിയാം</string>
+    <string name="measured_later">പിന്നീട് അളക്കും</string>
+    <string name="after_measuring">അളന്ന ശേഷം</string>
+    <string name="open_note">പിന്നീട് അളക്കുന്ന പണി ഈ തുകയിൽ കൂട്ടിയിട്ടില്ല.</string>
+    <string name="measurements">അളവുകൾ</string>
+    <string name="gst_extra">ബില്ലിൽ GST %1$d%% കൂടി ചേർക്കും.</string>
     <string name="work_gate">ഗേറ്റ്</string>
     <string name="work_grill">ഗ്രിൽ</string>
     <string name="work_car_porch">കാർ പോർച്ച്</string>
@@ -410,6 +448,7 @@
     <string name="crash_text">വിവരങ്ങൾ പകർത്തി ഞങ്ങൾക്ക് അയയ്ക്കാം. അതിൽ പേരുകളോ തുകകളോ ഇല്ല.</string>
     <string name="crash_copy">വിവരങ്ങൾ പകർത്തുക</string>
     <string-array name="tips">
+        <item>ചതുരശ്ര അടി നിരക്കിൽ റൂഫിംഗ്|സൈറ്റിൽ *അളവ് അനുസരിച്ച്* തിരഞ്ഞെടുക്കുക. നിരക്ക് ഇപ്പോൾ ചേർക്കുക, പണി കഴിഞ്ഞ് *അളക്കുക*.</item>
         <item>കിട്ടാനുള്ള പണം|*കൂടുതൽ → കിട്ടാനുള്ള പണം* എന്നതിൽ ബാക്കി കാണാം. *ഓർമ്മിപ്പിക്കുക* അമർത്തിയാൽ സന്ദേശം തയ്യാർ.</item>
         <item>ടൂൾ വാടക|*പണിക്കൂലി മാത്രം* ഉള്ള പണികൾക്ക് സാധാരണ ഉണ്ടാകും. ഓരോ *സൈറ്റിലും* ഓൺ/ഓഫ് ചെയ്യാം.</item>
         <item>ക്വട്ടേഷനിലെ അളവ്|*12 x 6* എന്ന് എഴുതിയാൽ 72 ചതുരശ്ര അടി ആപ്പ് കണക്കാക്കും</item>
@@ -429,6 +468,10 @@
         <item>കണക്കുകൾ *ഈ ഫോണിൽ* മാത്രം, അതിനാൽ ബാക്കപ്പ് എടുക്കുക</item>
         <item>ബാക്കപ്പ് ഫയലിന് *പൂട്ടില്ല*: അത് കിട്ടുന്നവർക്ക് കൂലിവിവരങ്ങൾ വായിക്കാം</item>
         <item>അയയ്ക്കുന്ന ഫോട്ടോയിൽ ലൊക്കേഷനോ കസ്റ്റമറുടെ പേരോ ഇല്ല</item>
+    </string-array>
+    <string-array name="new_4">
+        <item>*ചതുരശ്ര അടി നിരക്ക്, പണി കഴിഞ്ഞ് അളവ്*: റൂഫിംഗ് പോലുള്ള പണികൾക്ക്. നിരക്ക് ഉറപ്പിക്കുക, അടിയിലും ഇഞ്ചിലും അളക്കുക, തുക ആപ്പ് കണക്കാക്കും</item>
+        <item>*കസ്റ്റമറെ അറിയിക്കുക*: അളവുകൾ സന്ദേശമായോ PDF ആയോ</item>
     </string-array>
     <string-array name="new_3">
         <item>നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഫോൾഡറിലേക്ക് *തനിയെ ബാക്കപ്പ്*</item>

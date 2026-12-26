@@ -262,6 +262,54 @@ class OfficeTest {
     }
 }
 
+class TapeTest {
+    @Test fun feetAndInches() {
+        for ((t, n) in listOf("24' 6\" x 14" to 34300L, "24'6 x 14' 0\"" to 34300L, "24 ft 6 in x 10ft" to 24500L, "24\u2019 6\u201d x 2" to 4900L, "6\" x 10" to 500L, "10'4\" x 3" to 3100L, "10' 4'' x 3" to 3100L, "24.5 x 14 x 2" to 68600L, "7'" to 700L, "2 feet 3 inch" to 225L)) assertEquals(t, n, Tape.size(t))
+        for (bad in listOf("24' 14\"", "' x 3", "24' 6\" x", "6\" 24'", "ft", "24 6")) assertNull(bad, Tape.size(bad))
+    }
+
+    @Test fun fieldsAndBack() {
+        for (square in listOf(true, false)) for (f in listOf(Tape.Fields("24", "6", "14", "", "2"), Tape.Fields("24", "", "14", "3", ""), Tape.Fields("", "9", "1.5", "", "10"))) {
+            val g = if (square) f else f.copy(wide = "", wideIn = ""); val t = Tape.join(g, square); assertNotNull(t, Tape.size(t)); assertEquals(t, g, Tape.split(t, square))
+        }
+        assertEquals("a side is missing", "", Tape.join(Tape.Fields("24"), true)); assertEquals("24", Tape.join(Tape.Fields("24", "0", count = "1"), false)); assertEquals(Tape.Fields(), Tape.split("", true)); assertEquals("12", Tape.split("12 x 6", true).long)
+    }
+}
+
+/** Vishnu's example: a roof at so much per sq ft, measured when the work is done. */
+class MeasuredWorkTest {
+    private val roof = BASE.let { b -> b.copy(sites = b.sites + Site(5, "Mary", "Roofing", measured = true)) }
+    private val words = Office.Words("Labour", { it.code }, "Roofing")
+    private fun part(name: String, size: String, off: Boolean = false) = Measure(name, size, Tape.size(size)!!, off)
+
+    @Test fun roofFromRateToBill() {
+        var s = Office.saveRate(roof, Rate(0, 5, "Roofing", Units.SQFT, 85_00)); val id = s.rates.single().id
+        assertNull("not measured yet", Office.price(s, s.site(5)!!)); assertNull(Office.site(s, 5, day(1)).profit); assertTrue(Office.dues(s, day(1)).isEmpty())
+        for (p in listOf(part("Front slope", "24 x 14"), part("Back slope", "24 x 12"), part("Opening", "4 x 3", off = true))) s = Office.setPart(s, id, -1, p)
+        assertEquals(612_00L, Office.measured(s.rate(id)!!)); assertEquals(52020_00L, Office.price(s, s.site(5)!!))
+        s = Office.addReceipt(s, Receipt(0, 5, day(1), 20000_00)); assertEquals(32020_00L, Office.site(s, 5, day(2)).balance)
+        val b = Office.bill(s, 5, day(2), words)!!; assertEquals(listOf(Item("Roofing", Units.SQFT, "", 612_00, 85_00)), b.items); assertEquals(52020_00L, Office.sum(b).total)
+        s = Office.setPart(s, id, 0, part("Front slope", "24' 6\" x 14")); assertEquals(619_00L, Office.measured(s.rate(id)!!)); s = Office.removePart(s, id, 2); assertEquals(631_00L, Office.measured(s.rate(id)!!))
+        val two = Office.saveRate(s, Rate(0, 5, "Truss", Units.KG, 120_00)); assertNull("one of them is still open", Office.price(two, two.site(5)!!)); assertEquals(1, Office.removeRate(two, two.rates.last().id).rates.size)
+        val lump = Office.saveRate(s, Rate(0, 5, "Transport", Units.LUMP, 1500_00)); assertEquals("a lump sum needs no measuring", 631 * 85_00L + 1500_00, Office.price(lump, lump.site(5)!!))
+        assertEquals(s, Office.setPart(s, 99, 0, part("", "1"))); assertEquals(s, Office.removePart(s, 99, 0)); assertEquals(lump, Codec.decode(Codec.encode(lump))); assertTrue(Book.deleteSite(two, 5).rates.isEmpty() || !Book.canDeleteSite(two, 5))
+        assertEquals("fixed price: rates don't count", 7_00L, Office.price(s, s.site(5)!!.copy(measured = false, price = 7_00)))
+    }
+
+    @Test fun moreTakenOffThanThere() { val x = Rate(1, 5, "", Units.SQFT, 85_00, listOf(part("", "2 x 2"), part("", "3 x 3", off = true))); assertEquals(0L, Office.measured(x)); assertEquals(0L, Office.amount(x)) }
+
+    @Test fun anotherUnitStartsAgain() { val x = Rate(1, 5, "A", Units.SQFT, 85_00, listOf(part("", "2 x 2"))); assertEquals(1, Office.changeRate(x, "B", Units.SQFT, 9).parts.size); assertTrue(Office.changeRate(x, "B", Units.KG, 9).parts.isEmpty()) }
+
+    @Test fun quotationWithAnOpenLine() {
+        val q = Paper(0, PaperKind.QUOTE, 0, "Asha", "", "Roofing", day(1), listOf(Item("Roofing", Units.SQFT, "", 0, 85_00), Item("Gate", Units.SQFT, "12 x 6", 7200, 650_00), Item("Transport", Units.LUMP, "", 100, 1500_00)), gst = 18, discount = 300_00)
+        assertEquals("only what is known", 48000_00L, Office.sum(q).taxable)
+        var s = Office.save(BASE, q); s = Office.accept(s, s.papers[0].id); val x = s.sites.last(); assertTrue(x.measured); assertEquals(3, Office.rates(s, x.id).size); assertNull(Office.price(s, x))
+        s = Office.setPart(s, Office.rates(s, x.id)[0].id, -1, part("", "10 x 10")); assertEquals(8500_00L + 46800_00 + 1500_00 - 300_00, Office.price(s, x)); assertEquals(18, Office.gst(s, x.id))
+        val b = Office.bill(s, x.id, day(5), words)!!; assertEquals(Office.price(s, x), Office.sum(b).taxable); assertEquals(18, b.gst)
+        val before = Office.site(s, x.id, day(5)); assertEquals("the bill changes nothing", before, Office.site(Office.save(s, b), x.id, day(5)))
+    }
+}
+
 class SummaryTest {
     private val s = Office.addReceipt(Office.addSpend(Yard.move(Book.assign(BASE.copy(tools = listOf(Tool(20, "Scaffolding", hired = true, cost = 100_00)), nextId = 30), listOf(1), day(30, 11), 3, NOW), listOf(20), 3, day(28, 11)), Spend(0, 3, SpendKind.MATERIAL, day(2), "Tube", "", 500_00, false)), Receipt(0, 3, day(3), 3000_00))
         .let { Book.assign(it, listOf(1, 2), day(1), 3, NOW) }.let { Book.addMoney(it, 2, MoneyKind.PAID, day(5), day(5), 800_00, "") }.let { Book.addMoney(it, 2, MoneyKind.BONUS, day(5), day(5), 9_00, "") }
@@ -359,7 +407,7 @@ class CodecTest {
         .let { Book.setDay(it, Book.newDay(it, 2, 20001, listOf(Part(3, 240, 30), Part(0, 300)))!!, 3) }
         .let { Book.addMoney(it, 1, MoneyKind.CUT, 20000, 20005, 7, "x") }
         .copy(
-            tools = listOf(Tool(50, "W", "W-01", true, 1, 2, 3, "n", false)), stays = listOf(Stay(51, 50, 3, 1, 2, 3, 4)), spends = listOf(Spend(52, 3, SpendKind.OTHER, 1, "a", "b", 2, true, "b-2.jpg"), Spend(53, 3, SpendKind.MATERIAL, 1, "", "", 0, false)), receipts = listOf(Receipt(54, 3, 1, 2, "x")),
+            tools = listOf(Tool(50, "W", "W-01", true, 1, 2, 3, "n", false)), stays = listOf(Stay(51, 50, 3, 1, 2, 3, 4)), spends = listOf(Spend(52, 3, SpendKind.OTHER, 1, "a", "b", 2, true, "b-2.jpg"), Spend(53, 3, SpendKind.MATERIAL, 1, "", "", 0, false)), receipts = listOf(Receipt(54, 3, 1, 2, "x")), rates = listOf(Rate(57, 3, "r", Units.SQFT, 5, listOf(Measure("a", "1' 2\" x 3", 350), Measure("", "1", 100, true))), Rate(58, 3, "", "own", 0)),
             papers = listOf(Paper(55, PaperKind.QUOTE, 1, "c", "p", Work.GATE, 5, listOf(Item("i\t", Units.KG, "1x2", 200, 9), Item("j", "own unit", "", 100, 9)), 18, 4, "note", 3), Paper(56, PaperKind.BILL, 1, "", "", "", 0)),
             useTools = false, usePapers = false, marginPercent = false, margin = 5, address = "x\ny", gstin = "g", payTo = "u", terms = "t",
         )
@@ -378,8 +426,8 @@ class CodecTest {
         val old = "CREWROOF\t1\nS\tShop\t000\tSATURDAY\t480\t9\tWELDING\t@WELDER\\n@HELPER\t@GATE\nW\t1\tA\t@WELDER\t100000\t13000\t1\nP\t2\tT\t@GATE\tAluva\t\t0\t0\nP\t3\tJ\t@GATE\t\t\t1\t1\nD\t1\t20000\t100000\t13000\t480\t2:480:0\nM\t4\t1\tADVANCE\t20000\t20000\t500\t\nG\ta-1.jpg\t@GATE\tx\t5\nC\t1\t1\t20000\tDAY\ta\tb\nE\t8\n"
         val s = Codec.decode(old)!!; assertEquals(listOf(false, true), s.sites.map { it.rent }); assertTrue(s.useTools && s.usePapers); assertEquals(1000_00L, Pay.of(s.days.single())); assertEquals(s, Codec.decode(Codec.encode(s)))
         // 0.2.0 had no phone number of the client.
-        val new = Codec.encode(BASE); assertEquals(BASE, Codec.decode(new.lines().joinToString("\n") { if (it.startsWith("P\t")) it.substringBeforeLast("\t") else it }))
-        val phone = BASE.copy(sites = listOf(BASE.sites[0].copy(phone = "+91 0"))); assertEquals(phone, Codec.decode(Codec.encode(phone)))
+        val new = Codec.encode(BASE); assertEquals(BASE, Codec.decode(new.lines().joinToString("\n") { if (it.startsWith("P\t")) it.substringBeforeLast("\t").substringBeforeLast("\t") else it }))
+        val phone = BASE.copy(sites = listOf(BASE.sites[0].copy(phone = "+91 0", measured = true))); assertEquals(phone, Codec.decode(Codec.encode(phone)))
     }
 
     @Test fun years() {
