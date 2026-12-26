@@ -70,7 +70,7 @@ private object Sample {
             s = Book.setDay(s, Book.newDay(s, 5, d, listOf(Part(7, 240), Part(0, 240)))!!, 1)
         }
         s = Book.setDay(s, s.day(2, t)!!.let { it.copy(parts = listOf(Part(6, 480, 120))) }, 2); s = Book.assign(s, listOf(4), t, null, 3)
-        s = Book.addMoney(s, 1, MoneyKind.ADVANCE, t, t, 1000_00, "Diesel"); s = Book.addMoney(s, 4, MoneyKind.ADVANCE, t, t, 9000_00, ""); s = Book.addMoney(s, 3, MoneyKind.BONUS, t, t, 200_00, "")
+        s = Book.addMoney(s, 1, MoneyKind.ADVANCE, t, t, 1000_00, "Diesel"); s = Book.addMoney(s, 4, MoneyKind.ADVANCE, t, t, 12000_00, ""); s = Book.addMoney(s, 3, MoneyKind.BONUS, t, t, 200_00, "")
         return Book.payAll(s, listOf(1, 2), Week.of(today, s.payDay).before(), t)
     }
 }

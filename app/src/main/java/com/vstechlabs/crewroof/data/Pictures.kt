@@ -18,6 +18,7 @@ import android.util.LruCache
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
+import java.nio.ByteBuffer
 import java.util.UUID
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
@@ -32,8 +33,8 @@ object Pictures {
     fun file(ctx: Context, name: String) = File(dir(ctx), name)
 
     /** Upright, in the usual colours, on white, and no larger than [longest]. Null when it can't be read. */
-    private fun decode(source: ImageDecoder.Source, longest: Int): Bitmap? = try {
-        val b = ImageDecoder.decodeBitmap(source) { d, info, _ ->
+    private fun decode(longest: Int, source: () -> ImageDecoder.Source): Bitmap? = try {
+        val b = ImageDecoder.decodeBitmap(source()) { d, info, _ ->
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
             val side = max(info.size.width, info.size.height)
@@ -42,9 +43,12 @@ object Pictures {
         if (!b.hasAlpha()) b else Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888).also { Canvas(it).apply { drawColor(Color.WHITE); drawBitmap(b, 0f, 0f, null) }; it.setHasAlpha(false) }
     } catch (_: IOException) { null } catch (_: RuntimeException) { null } catch (_: OutOfMemoryError) { null }
 
+    /** One of our own files. The tests can only open pictures from memory; these are small, so it makes no difference on a phone. */
+    private fun mine(ctx: Context, name: String, longest: Int) = decode(longest) { ImageDecoder.createSource(ByteBuffer.wrap(file(ctx, name).readBytes())) }
+
     /** Copies a picked photo into the gallery and gives its new file name, or null when it can't be read or the phone is full. */
     suspend fun add(ctx: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
-        val b = decode(ImageDecoder.createSource(ctx.contentResolver, uri), LONGEST) ?: return@withContext null
+        val b = decode(LONGEST) { ImageDecoder.createSource(ctx.contentResolver, uri) } ?: return@withContext null
         val name = "${UUID.randomUUID()}.jpg"
         try {
             file(ctx, name).outputStream().use { if (!b.compress(Bitmap.CompressFormat.JPEG, 86, it)) throw IOException() }
@@ -59,8 +63,8 @@ object Pictures {
     }
 
     fun cached(name: String): Bitmap? = small.get(name)
-    suspend fun thumb(ctx: Context, name: String): Bitmap? = cached(name) ?: withContext(Dispatchers.IO) { decode(ImageDecoder.createSource(file(ctx, name)), SMALL)?.also { small.put(name, it) } }
-    suspend fun large(ctx: Context, name: String): Bitmap? = withContext(Dispatchers.IO) { decode(ImageDecoder.createSource(file(ctx, name)), 1600) }
+    suspend fun thumb(ctx: Context, name: String): Bitmap? = cached(name) ?: withContext(Dispatchers.IO) { mine(ctx, name, SMALL)?.also { small.put(name, it) } }
+    suspend fun large(ctx: Context, name: String): Bitmap? = withContext(Dispatchers.IO) { mine(ctx, name, 1600) }
 
     private fun uri(ctx: Context, f: File): Uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".share", f)
 
@@ -73,7 +77,7 @@ object Pictures {
                 try {
                     if (stamp.isEmpty()) file(ctx, n).copyTo(out, overwrite = true)
                     else {
-                        val b = decode(ImageDecoder.createSource(file(ctx, n)), LONGEST) ?: return@mapIndexedNotNull null
+                        val b = mine(ctx, n, LONGEST) ?: return@mapIndexedNotNull null
                         val done = stamped(b, stamp); out.outputStream().use { done.compress(Bitmap.CompressFormat.JPEG, 88, it) }; done.recycle()
                     }
                     uri(ctx, out)
