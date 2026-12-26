@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.net.Uri
 import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -19,8 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
@@ -107,7 +107,8 @@ class ScreensTest {
     private fun nodes(t: String, part: Boolean = false) = rule.onAllNodesWithText(t, substring = part)
     private fun see(t: String, part: Boolean = false) = until("\"$t\"") { nodes(t, part).fetchSemanticsNodes().isNotEmpty() }
     private fun gone(t: String) = until("no \"$t\"") { nodes(t).fetchSemanticsNodes().isEmpty() }
-    private fun SemanticsNodeInteraction.go() { runCatching { performScrollTo() }; idle(); performClick(); idle() }
+    /** Presses it wherever it is on the page: performScrollTo never ends while the clock is moved by hand. */
+    private fun SemanticsNodeInteraction.go() { performSemanticsAction(SemanticsActions.OnClick); idle() }
     private fun tap(t: String, part: Boolean = false) { see(t, part); nodes(t, part).onFirst().go() }
     private fun tapLast(t: String) { see(t); nodes(t).onLast().go() }
     private fun icon(d: String) { until("the button \"$d\"") { rule.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; rule.onAllNodesWithContentDescription(d).onFirst().go() }
