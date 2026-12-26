@@ -1,0 +1,73 @@
+name: Build
+
+# A push to main tests and builds. The test APK is a download of the run, never a public release, as long as the repo is public.
+# No emulator here: that only runs on "Closed Release".
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true # a newer push replaces a running build, saving minutes
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false } # a release check on a side branch keeps its downloads too
+
+      # The Android that the tests run on. The version belongs to robolectric in libs.versions.toml and sdk in robolectric.properties.
+      - uses: actions/cache@v4
+        id: android
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: android-all-instrumented-14-robolectric-10818077-i7
+      - name: Get Android for the tests
+        if: steps.android.outputs.cache-hit != 'true'
+        run: |
+          A=android-all-instrumented; V=14-robolectric-10818077-i7; D=~/.m2/repository/org/robolectric/$A/$V; mkdir -p "$D"
+          for e in pom jar; do curl -fsSL --retry 6 --retry-delay 20 --retry-all-errors -o "$D/$A-$V.$e" "https://repo1.maven.org/maven2/org/robolectric/$A/$V/$A-$V.$e"; done; ls -l "$D"
+
+      - name: Tests and release APK
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:createDebugUnitTestCoverageReport :app:assembleRelease --continue 2>&1 | tee build.log
+
+      - name: Enough of the code is tested
+        run: |
+          set -o pipefail
+          python3 -I .github/scripts/coverage.py app/build/reports/coverage/test/debug/report.xml | tee -a build.log
+
+      # Overwrites one side branch, so a failed build can be read without opening GitHub.
+      - name: Save the log of a failed build to the build-log branch
+        if: failure()
+        run: |
+          mkdir out && tail -c 400000 build.log > out/build.log && cd out && git init -q -b build-log && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Failed build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-log
+
+      # The app promises to ask for nothing. A library could bring a permission along.
+      - name: No permissions
+        run: |
+          A=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$A" dump permissions app/build/outputs/apk/release/app-release.apk | tee perms.txt
+          ! grep 'uses-permission' perms.txt | grep -v DYNAMIC_RECEIVER
+
+      - name: Keep the test APK
+        uses: actions/upload-artifact@v4
+        with: { name: test-apk, path: app/build/outputs/apk/release/app-release.apk, retention-days: 30 }
+
+      - name: Pictures of the screens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: screens, path: app/build/screens, if-no-files-found: ignore, retention-days: 5 }

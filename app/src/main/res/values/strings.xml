@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crewbook</string>
+    <string name="today">Today</string>
+    <string name="pay">Pay</string>
+    <string name="sites">Sites</string>
+    <string name="gallery">Gallery</string>
+    <string name="workers">Workers</string>
+    <string name="back">Back</string>
+    <string name="earlier">Earlier</string>
+    <string name="later">Later</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="all">All</string>
+    <string name="yes">Yes</string>
+    <string name="other">Other</string>
+    <string name="date">Date</string>
+    <string name="name">Name</string>
+    <string name="note">Note (optional)</string>
+    <string name="amount">Amount</string>
+    <string name="less">Less: %1$s</string>
+    <string name="more">More: %1$s</string>
+    <string name="present">Present</string>
+    <string name="absent">Absent</string>
+    <string name="overtime">Overtime</string>
+    <string name="ot">OT</string>
+    <string name="hours">Hours</string>
+    <string name="days">Days</string>
+    <string name="days_n">%1$s days</string>
+    <string name="left_this_week">Left to pay this week</string>
+    <string name="not_marked">Not marked yet: %1$d</string>
+    <string name="mark_hint">Tap the *names*, then choose *where they work*</string>
+    <string name="same_as">Same as %1$s</string>
+    <string name="where">Where?</string>
+    <string name="workshop">Workshop</string>
+    <string name="tap_to_change">Tap a name to change hours, overtime or place</string>
+    <string name="give_advance">Cash advance</string>
+    <string name="start_here">Start here</string>
+    <string name="shop_name">Name of the shop</string>
+    <string name="shop_name_note">Shown on payslips and shared photos</string>
+    <string name="add_worker">Add a worker</string>
+    <string name="add_worker_note">Name, day wage and overtime rate</string>
+    <string name="add_site">Add a site</string>
+    <string name="add_site_note">Client, place and kind of work</string>
+    <string name="backup_due">Time for a backup</string>
+    <string name="backup_due_note">If the phone is lost, the records are lost too</string>
+    <string name="not_saved">The last change could not be saved. The phone may be full.</string>
+    <string name="try_again">Try again</string>
+    <string name="damaged">The saved records could not be read. Restore your last backup in Settings.</string>
+    <string name="full_day">Full day</string>
+    <string name="half_day">Half day</string>
+    <string name="another_place">Also worked at another place</string>
+    <string name="this_day_only">Another wage for this day only</string>
+    <string name="day_wage">Wage per day</string>
+    <string name="ot_hour">Overtime per hour</string>
+    <string name="earned">Earned</string>
+    <string name="clear_mark">Clear this day</string>
+    <string name="pay_day_is">Pay day %1$s</string>
+    <string name="left_to_pay">Left to pay</string>
+    <string name="paid">Paid</string>
+    <string name="advances">Advances</string>
+    <string name="advance">Advance</string>
+    <string name="advance_short">advance</string>
+    <string name="bonus">Bonus</string>
+    <string name="cut">Deduction</string>
+    <string name="no_workers">No workers yet</string>
+    <string name="mark_paid">Mark %1$d as paid</string>
+    <string name="mark_paid_sure">Paid %1$s in all?</string>
+    <string name="paid_sure">Paid %1$s %2$s?</string>
+    <string name="week_not_over">This week isn\'t over yet. Work after today will show as a new amount.</string>
+    <string name="yes_paid">Yes, paid</string>
+    <string name="from_before">%1$s from before</string>
+    <string name="no_work">No work this week</string>
+    <string name="part_paid">Part paid</string>
+    <string name="paid_later">Paid later</string>
+    <string name="to_cut">To cut next week</string>
+    <string name="payslip">Payslip</string>
+    <string name="send_payslip">Send payslip</string>
+    <string name="share_failed">It could not be shared</string>
+    <string name="paid_amount">Paid %1$s</string>
+    <string name="other_amount">Other amount</string>
+    <string name="days_of_week">Days of this week</string>
+    <string name="no_mark">Not marked</string>
+    <string name="money_of_week">Money of this week</string>
+    <string name="remove_money">Remove %1$s of %2$s?</string>
+    <string name="kept_in_history">The change stays in the history</string>
+    <string name="slip_before">Left from earlier weeks</string>
+    <string name="slip_owed">Taken too much in earlier weeks</string>
+    <string name="slip_days">Work days %1$s × %2$s</string>
+    <string name="slip_ot">Overtime %1$s h × %2$s</string>
+    <string name="slip_due">To receive</string>
+    <string name="slip_next">To cut next week</string>
+    <string name="slip_settled">All settled</string>
+    <string name="day_by_day">Day by day</string>
+    <string name="who">Who?</string>
+    <string name="earned_now">Not paid out yet</string>
+    <string name="owes_now">Taken more than earned</string>
+    <string name="more_than_earned">More than is earned so far. The rest is cut from the next weeks.</string>
+    <string name="left_shop">Left</string>
+    <string name="job">Job</string>
+    <string name="role_welder">Welder</string>
+    <string name="role_fabricator">Fabricator</string>
+    <string name="role_helper">Helper</string>
+    <string name="role_painter">Painter</string>
+    <string name="for_hours">For a full day of %1$s hours</string>
+    <string name="new_rate_from">Use the new rate</string>
+    <string name="from_next_mark">From the next day marked</string>
+    <string name="this_week_too">This whole week</string>
+    <string name="works_here">Works here?</string>
+    <string name="delete_name">Delete %1$s?</string>
+    <string name="running">Running</string>
+    <string name="finished">Finished</string>
+    <string name="no_sites">No running sites</string>
+    <string name="no_finished">No finished sites</string>
+    <string name="labour">Labour</string>
+    <string name="labour_so_far">Labour cost so far</string>
+    <string name="worker_days">Worker-days</string>
+    <string name="quotation">Quotation</string>
+    <string name="labour_only">Labour only</string>
+    <string name="nobody_yet">Nobody has worked here yet</string>
+    <string name="finish_site">Mark as finished</string>
+    <string name="open_again">Open again</string>
+    <string name="client">Client</string>
+    <string name="place">Place</string>
+    <string name="work">Work</string>
+    <string name="work_gate">Gate</string>
+    <string name="work_grill">Grill</string>
+    <string name="work_car_porch">Car porch</string>
+    <string name="work_shed">Shed</string>
+    <string name="work_roofing">Roofing</string>
+    <string name="work_railing">Railing</string>
+    <string name="work_staircase">Staircase</string>
+    <string name="add_photos">Add photos</string>
+    <string name="add_n_photos">Add photos: %1$d</string>
+    <string name="no_photos">Add photos of finished work, to show and send to new clients</string>
+    <string name="search">Search</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="share_n">Share %1$d</string>
+    <string name="stamp">Shop name and number under the photos</string>
+    <string name="photos_private">Client names never go with the photos</string>
+    <string name="photos_copied">The app keeps *its own copy*, without the location</string>
+    <string name="delete_photos">Delete photos: %1$d?</string>
+    <string name="delete_photos_note">Only the app\'s copy goes. The originals in your phone stay.</string>
+    <string name="choose_photo">Choose %1$s</string>
+    <string name="photo_title">What it shows (optional)</string>
+    <string name="photo_title_hint">Example: Sliding, MS square tube</string>
+    <string name="adding">Adding %1$d of %2$d</string>
+    <string name="photos_bad">Photos that could not be added: %1$d</string>
+    <string name="settings">Settings</string>
+    <string name="the_shop">The shop</string>
+    <string name="phone_number">Phone number</string>
+    <string name="phone_note">Shown on payslips and shared photos</string>
+    <string name="pay_day">Pay day</string>
+    <string name="pay_day_note">The week ends on this day. Work after it counts for the next week.</string>
+    <string name="full_day_is">A full day is</string>
+    <string name="full_day_note">Without the lunch break. 8 to 5 with 1 hour lunch = 8 hours.</string>
+    <string name="records">Records</string>
+    <string name="backup">Back up</string>
+    <string name="busy">Please wait…</string>
+    <string name="never_backed_up">No backup yet</string>
+    <string name="last_backup">Last backup %1$s</string>
+    <string name="backup_done">Backup saved</string>
+    <string name="backup_failed">The backup could not be saved</string>
+    <string name="restore">Restore</string>
+    <string name="restore_note">Brings back a backup file</string>
+    <string name="restore_bad">This isn\'t a complete Crewbook backup</string>
+    <string name="restore_sure">Replace everything in the app?</string>
+    <string name="restore_has">Workers: %1$d\nSites: %2$d\nPhotos: %3$d\nLast day: %4$s\n\nWhat is in the app now will be gone.</string>
+    <string name="restore_done">Backup restored</string>
+    <string name="restore_failed">The phone may be full. Nothing was deleted.</string>
+    <string name="no_files_app">No app for files was found on this phone</string>
+    <string name="history">History of changes</string>
+    <string name="history_note">What was changed later, and when</string>
+    <string name="no_history">No corrections so far</string>
+    <string name="wage">Wage</string>
+    <string name="changed_on">Changed %1$s</string>
+    <string name="look">Look and language</string>
+    <string name="language">Language</string>
+    <string name="same_as_phone">As phone</string>
+    <string name="theme">Theme</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="theme_steel">Steel</string>
+    <string name="theme_indigo">Indigo</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_plum">Plum</string>
+    <string name="theme_brick">Brick</string>
+    <string name="theme_graphite">Graphite</string>
+    <string name="theme_copper">Copper</string>
+    <string name="phone_theme">Phone</string>
+    <string name="about">About</string>
+    <string name="tips">Tips and features</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="safe">Is my data safe?</string>
+    <string name="safe_note">No internet, no account</string>
+    <string name="contact">Contact</string>
+    <string name="updates">Check for updates</string>
+    <string name="updates_text">You have version *%1$s*. If there is a newer one, Google Play shows an *Update* button.</string>
+    <string name="version_is">Version %1$s</string>
+    <string name="open_play">Open Google Play</string>
+    <string name="opens_play">Opens Google Play</string>
+    <string name="no_play">Google Play isn\'t available on this phone</string>
+    <string name="rate">Rate Crewbook</string>
+    <string name="feedback">Send feedback</string>
+    <string name="licences">Open source licences</string>
+    <string name="crash_title">Crewbook stopped last time</string>
+    <string name="crash_text">You can copy the details and send them to us. They hold no names and no amounts.</string>
+    <string name="crash_copy">Copy details</string>
+    <string-array name="tips">
+        <item>Whole crew at once|Tap the *names*, then the *place*. Or use *Same as* the last work day.</item>
+        <item>Two sites in one day|Tap the name, then *Also worked at another place*</item>
+        <item>Another wage for one day|Tap the name and type it at the bottom</item>
+        <item>Saturday pay|*Pay* shows what everyone gets. Unpaid money moves to the *next week* by itself.</item>
+        <item>Payslip|In *Malayalam or English*, as a picture or PDF</item>
+        <item>Gallery|Tap the *circle* on photos to choose and share them</item>
+        <item>Backup|*Settings → Back up* saves records and photos in one file. Keep it outside this phone.</item>
+    </string-array>
+    <string-array name="safe">
+        <item>*No internet access*: the app can\'t send anything by itself</item>
+        <item>No account and no ads</item>
+        <item>Records stay on *this phone*, so make backups</item>
+        <item>A backup file is *not locked*: whoever has it can read the wages</item>
+        <item>Shared photos carry no location and no client name</item>
+    </string-array>
+    <string-array name="new_1">
+        <item>First version: crew, weekly pay, payslips, sites and gallery</item>
+    </string-array>
+    <string-array name="licences">
+        <item>AndroidX and Jetpack Compose|Apache License 2.0</item>
+        <item>Kotlin|Apache License 2.0</item>
+        <item>Plus Jakarta Sans|SIL Open Font License 1.1</item>
+    </string-array>
+</resources>

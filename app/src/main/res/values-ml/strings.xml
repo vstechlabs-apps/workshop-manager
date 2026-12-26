@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crewbook</string>
+    <string name="today">ഇന്ന്</string>
+    <string name="pay">ശമ്പളം</string>
+    <string name="sites">സൈറ്റുകൾ</string>
+    <string name="gallery">ഗാലറി</string>
+    <string name="workers">ജോലിക്കാർ</string>
+    <string name="back">പിന്നോട്ട്</string>
+    <string name="earlier">മുമ്പത്തേത്</string>
+    <string name="later">അടുത്തത്</string>
+    <string name="ok">ശരി</string>
+    <string name="cancel">വേണ്ട</string>
+    <string name="close">അടയ്ക്കുക</string>
+    <string name="done">കഴിഞ്ഞു</string>
+    <string name="save">സേവ് ചെയ്യുക</string>
+    <string name="edit">മാറ്റുക</string>
+    <string name="delete">ഡിലീറ്റ് ചെയ്യുക</string>
+    <string name="remove">ഒഴിവാക്കുക</string>
+    <string name="all">എല്ലാം</string>
+    <string name="yes">ഉണ്ട്</string>
+    <string name="other">മറ്റുള്ളവ</string>
+    <string name="date">തീയതി</string>
+    <string name="name">പേര്</string>
+    <string name="note">കുറിപ്പ് (വേണമെങ്കിൽ)</string>
+    <string name="amount">തുക</string>
+    <string name="less">കുറയ്ക്കുക: %1$s</string>
+    <string name="more">കൂട്ടുക: %1$s</string>
+    <string name="present">വന്നവർ</string>
+    <string name="absent">അവധി</string>
+    <string name="overtime">ഓവർടൈം</string>
+    <string name="ot">OT</string>
+    <string name="hours">മണിക്കൂർ</string>
+    <string name="days">ദിവസം</string>
+    <string name="days_n">%1$s ദിവസം</string>
+    <string name="left_this_week">ഈ ആഴ്ച കൊടുക്കാൻ ബാക്കി</string>
+    <string name="not_marked">രേഖപ്പെടുത്താത്തവർ: %1$d</string>
+    <string name="mark_hint">*പേരുകളിൽ* തൊടുക, പിന്നെ *ജോലി സ്ഥലം* തിരഞ്ഞെടുക്കുക</string>
+    <string name="same_as">%1$s പോലെ തന്നെ</string>
+    <string name="where">എവിടെ?</string>
+    <string name="workshop">വർക്ക്ഷോപ്പ്</string>
+    <string name="tap_to_change">സമയം, ഓവർടൈം, സ്ഥലം എന്നിവ മാറ്റാൻ പേരിൽ തൊടുക</string>
+    <string name="give_advance">അഡ്വാൻസ് കൊടുക്കുക</string>
+    <string name="start_here">ഇവിടെ തുടങ്ങാം</string>
+    <string name="shop_name">ഷോപ്പിന്റെ പേര്</string>
+    <string name="shop_name_note">ശമ്പള സ്ലിപ്പിലും അയയ്ക്കുന്ന ഫോട്ടോയിലും കാണിക്കും</string>
+    <string name="add_worker">ജോലിക്കാരനെ ചേർക്കുക</string>
+    <string name="add_worker_note">പേര്, ദിവസക്കൂലി, ഓവർടൈം നിരക്ക്</string>
+    <string name="add_site">സൈറ്റ് ചേർക്കുക</string>
+    <string name="add_site_note">കസ്റ്റമർ, സ്ഥലം, പണിയുടെ തരം</string>
+    <string name="backup_due">ബാക്കപ്പ് എടുക്കാൻ സമയമായി</string>
+    <string name="backup_due_note">ഫോൺ നഷ്ടപ്പെട്ടാൽ കണക്കുകളും നഷ്ടപ്പെടും</string>
+    <string name="not_saved">അവസാനത്തെ മാറ്റം സേവ് ആയില്ല. ഫോണിൽ സ്ഥലം തീർന്നിരിക്കാം.</string>
+    <string name="try_again">വീണ്ടും ശ്രമിക്കുക</string>
+    <string name="damaged">സേവ് ചെയ്ത കണക്കുകൾ വായിക്കാനായില്ല. സെറ്റിംഗ്സിൽ നിന്ന് അവസാനത്തെ ബാക്കപ്പ് തിരികെ എടുക്കുക.</string>
+    <string name="full_day">മുഴുവൻ ദിവസം</string>
+    <string name="half_day">പകുതി ദിവസം</string>
+    <string name="another_place">മറ്റൊരു സ്ഥലത്തും ജോലി ചെയ്തു</string>
+    <string name="this_day_only">ഈ ദിവസത്തേക്ക് മാത്രം വേറെ കൂലി</string>
+    <string name="day_wage">ദിവസക്കൂലി</string>
+    <string name="ot_hour">ഓവർടൈം (മണിക്കൂറിന്)</string>
+    <string name="earned">കിട്ടേണ്ട കൂലി</string>
+    <string name="clear_mark">ഈ ദിവസം മായ്ക്കുക</string>
+    <string name="pay_day_is">ശമ്പള ദിവസം %1$s</string>
+    <string name="left_to_pay">കൊടുക്കാൻ ബാക്കി</string>
+    <string name="paid">കൊടുത്തു</string>
+    <string name="advances">അഡ്വാൻസുകൾ</string>
+    <string name="advance">അഡ്വാൻസ്</string>
+    <string name="advance_short">അഡ്വാൻസ്</string>
+    <string name="bonus">ബോണസ്</string>
+    <string name="cut">കുറവ് ചെയ്തത്</string>
+    <string name="no_workers">ജോലിക്കാരെ ചേർത്തിട്ടില്ല</string>
+    <string name="mark_paid">%1$d പേർക്ക് കൊടുത്തു എന്ന് രേഖപ്പെടുത്തുക</string>
+    <string name="mark_paid_sure">ആകെ %1$s കൊടുത്തോ?</string>
+    <string name="paid_sure">%1$s: %2$s കൊടുത്തോ?</string>
+    <string name="week_not_over">ഈ ആഴ്ച കഴിഞ്ഞിട്ടില്ല. ഇനിയുള്ള ജോലി പുതിയ തുകയായി കാണിക്കും.</string>
+    <string name="yes_paid">അതെ, കൊടുത്തു</string>
+    <string name="from_before">മുമ്പത്തെ %1$s</string>
+    <string name="no_work">ഈ ആഴ്ച ജോലിയില്ല</string>
+    <string name="part_paid">കുറച്ച് കൊടുത്തു</string>
+    <string name="paid_later">പിന്നീട് കൊടുത്തു</string>
+    <string name="to_cut">അടുത്ത ആഴ്ച കുറയ്ക്കണം</string>
+    <string name="payslip">ശമ്പള സ്ലിപ്പ്</string>
+    <string name="send_payslip">സ്ലിപ്പ് അയയ്ക്കുക</string>
+    <string name="share_failed">അയയ്ക്കാനായില്ല</string>
+    <string name="paid_amount">%1$s കൊടുത്തു</string>
+    <string name="other_amount">വേറെ തുക</string>
+    <string name="days_of_week">ഈ ആഴ്ചയിലെ ദിവസങ്ങൾ</string>
+    <string name="no_mark">രേഖപ്പെടുത്തിയിട്ടില്ല</string>
+    <string name="money_of_week">ഈ ആഴ്ചയിലെ പണം</string>
+    <string name="remove_money">%1$s %2$s ഒഴിവാക്കണോ?</string>
+    <string name="kept_in_history">മാറ്റം ചരിത്രത്തിൽ ഉണ്ടാകും</string>
+    <string name="slip_before">മുൻ ആഴ്ചകളിലെ ബാക്കി</string>
+    <string name="slip_owed">മുമ്പ് കൂടുതൽ വാങ്ങിയത്</string>
+    <string name="slip_days">ജോലി ദിവസം %1$s × %2$s</string>
+    <string name="slip_ot">ഓവർടൈം %1$s മണിക്കൂർ × %2$s</string>
+    <string name="slip_due">കിട്ടാനുള്ള തുക</string>
+    <string name="slip_next">അടുത്ത ആഴ്ച കുറയ്ക്കേണ്ടത്</string>
+    <string name="slip_settled">കണക്ക് തീർന്നു</string>
+    <string name="day_by_day">ദിവസം തിരിച്ച്</string>
+    <string name="who">ആർക്ക്?</string>
+    <string name="earned_now">ഇപ്പോൾ കൊടുക്കാനുള്ളത്</string>
+    <string name="owes_now">കൂലിയേക്കാൾ കൂടുതൽ വാങ്ങിയത്</string>
+    <string name="more_than_earned">ഇതുവരെയുള്ള കൂലിയേക്കാൾ കൂടുതലാണ്. ബാക്കി അടുത്ത ആഴ്ചകളിൽ കുറയ്ക്കും.</string>
+    <string name="left_shop">പിരിഞ്ഞുപോയി</string>
+    <string name="job">ജോലി</string>
+    <string name="role_welder">വെൽഡർ</string>
+    <string name="role_fabricator">ഫാബ്രിക്കേറ്റർ</string>
+    <string name="role_helper">ഹെൽപ്പർ</string>
+    <string name="role_painter">പെയിന്റർ</string>
+    <string name="for_hours">%1$s മണിക്കൂർ ജോലിക്ക്</string>
+    <string name="new_rate_from">പുതിയ നിരക്ക് എപ്പോൾ മുതൽ</string>
+    <string name="from_next_mark">അടുത്ത ദിവസം മുതൽ</string>
+    <string name="this_week_too">ഈ ആഴ്ച മുഴുവൻ</string>
+    <string name="works_here">ഇവിടെ ജോലി ചെയ്യുന്നുണ്ടോ?</string>
+    <string name="delete_name">%1$s ഡിലീറ്റ് ചെയ്യണോ?</string>
+    <string name="running">നടക്കുന്നവ</string>
+    <string name="finished">കഴിഞ്ഞവ</string>
+    <string name="no_sites">നടക്കുന്ന സൈറ്റുകൾ ഇല്ല</string>
+    <string name="no_finished">കഴിഞ്ഞ സൈറ്റുകൾ ഇല്ല</string>
+    <string name="labour">പണിക്കൂലി</string>
+    <string name="labour_so_far">ഇതുവരെയുള്ള പണിക്കൂലി</string>
+    <string name="worker_days">ആകെ പണിദിവസം</string>
+    <string name="quotation">ക്വട്ടേഷൻ</string>
+    <string name="labour_only">പണിക്കൂലി മാത്രം</string>
+    <string name="nobody_yet">ഇവിടെ ആരും ജോലി ചെയ്തിട്ടില്ല</string>
+    <string name="finish_site">കഴിഞ്ഞു എന്ന് രേഖപ്പെടുത്തുക</string>
+    <string name="open_again">വീണ്ടും തുറക്കുക</string>
+    <string name="client">കസ്റ്റമർ</string>
+    <string name="place">സ്ഥലം</string>
+    <string name="work">പണി</string>
+    <string name="work_gate">ഗേറ്റ്</string>
+    <string name="work_grill">ഗ്രിൽ</string>
+    <string name="work_car_porch">കാർ പോർച്ച്</string>
+    <string name="work_shed">ഷെഡ്</string>
+    <string name="work_roofing">റൂഫിംഗ്</string>
+    <string name="work_railing">റെയിലിംഗ്</string>
+    <string name="work_staircase">സ്റ്റെയർകേസ്</string>
+    <string name="add_photos">ഫോട്ടോ ചേർക്കുക</string>
+    <string name="add_n_photos">ഫോട്ടോ ചേർക്കുക: %1$d</string>
+    <string name="no_photos">പുതിയ കസ്റ്റമർക്ക് കാണിക്കാൻ, തീർത്ത പണികളുടെ ഫോട്ടോ ചേർക്കുക</string>
+    <string name="search">തിരയുക</string>
+    <string name="nothing_found">ഒന്നും കണ്ടെത്തിയില്ല</string>
+    <string name="share_n">%1$d എണ്ണം അയയ്ക്കുക</string>
+    <string name="stamp">ഫോട്ടോയ്ക്ക് താഴെ ഷോപ്പിന്റെ പേരും നമ്പറും</string>
+    <string name="photos_private">കസ്റ്റമറുടെ പേര് ഫോട്ടോയുടെ കൂടെ പോകില്ല</string>
+    <string name="photos_copied">ലൊക്കേഷൻ ഇല്ലാത്ത *പകർപ്പ്* മാത്രമാണ് ആപ്പിൽ സൂക്ഷിക്കുന്നത്</string>
+    <string name="delete_photos">ഫോട്ടോകൾ ഡിലീറ്റ് ചെയ്യണോ: %1$d?</string>
+    <string name="delete_photos_note">ആപ്പിലെ പകർപ്പ് മാത്രമേ പോകൂ. ഫോണിലെ ഫോട്ടോകൾ അവിടെത്തന്നെ ഉണ്ടാകും.</string>
+    <string name="choose_photo">%1$s തിരഞ്ഞെടുക്കുക</string>
+    <string name="photo_title">എന്താണെന്ന് എഴുതുക (വേണമെങ്കിൽ)</string>
+    <string name="photo_title_hint">ഉദാഹരണം: സ്ലൈഡിംഗ്, MS സ്ക്വയർ ട്യൂബ്</string>
+    <string name="adding">ചേർക്കുന്നു: %1$d / %2$d</string>
+    <string name="photos_bad">ചേർക്കാൻ കഴിയാത്ത ഫോട്ടോകൾ: %1$d</string>
+    <string name="settings">സെറ്റിംഗ്സ്</string>
+    <string name="the_shop">ഷോപ്പ്</string>
+    <string name="phone_number">ഫോൺ നമ്പർ</string>
+    <string name="phone_note">ശമ്പള സ്ലിപ്പിലും ഫോട്ടോയിലും കാണിക്കും</string>
+    <string name="pay_day">ശമ്പള ദിവസം</string>
+    <string name="pay_day_note">ആഴ്ച ഈ ദിവസം അവസാനിക്കും. അതിനു ശേഷമുള്ള ജോലി അടുത്ത ആഴ്ചയിൽ വരും.</string>
+    <string name="full_day_is">ഒരു മുഴുവൻ ദിവസം</string>
+    <string name="full_day_note">ഊണിന്റെ സമയം കൂട്ടാതെ. 8 മുതൽ 5 വരെ, 1 മണിക്കൂർ ഊണ് = 8 മണിക്കൂർ.</string>
+    <string name="records">കണക്കുകൾ</string>
+    <string name="backup">ബാക്കപ്പ് എടുക്കുക</string>
+    <string name="busy">കാത്തിരിക്കുക…</string>
+    <string name="never_backed_up">ഇതുവരെ ബാക്കപ്പ് എടുത്തിട്ടില്ല</string>
+    <string name="last_backup">അവസാന ബാക്കപ്പ് %1$s</string>
+    <string name="backup_done">ബാക്കപ്പ് സേവ് ചെയ്തു</string>
+    <string name="backup_failed">ബാക്കപ്പ് സേവ് ചെയ്യാനായില്ല</string>
+    <string name="restore">തിരികെ എടുക്കുക</string>
+    <string name="restore_note">ബാക്കപ്പ് ഫയലിൽ നിന്ന് കണക്കുകൾ തിരികെ കൊണ്ടുവരും</string>
+    <string name="restore_bad">ഇത് പൂർണ്ണമായ Crewbook ബാക്കപ്പ് അല്ല</string>
+    <string name="restore_sure">ആപ്പിലുള്ളതെല്ലാം മാറ്റി പകരം ഇത് വയ്ക്കണോ?</string>
+    <string name="restore_has">ജോലിക്കാർ: %1$d\nസൈറ്റുകൾ: %2$d\nഫോട്ടോകൾ: %3$d\nഅവസാന ദിവസം: %4$s\n\nഇപ്പോൾ ആപ്പിലുള്ളത് നഷ്ടപ്പെടും.</string>
+    <string name="restore_done">ബാക്കപ്പ് തിരികെ എടുത്തു</string>
+    <string name="restore_failed">ഫോണിൽ സ്ഥലം തീർന്നിരിക്കാം. ഒന്നും ഡിലീറ്റ് ആയിട്ടില്ല.</string>
+    <string name="no_files_app">ഈ ഫോണിൽ ഫയൽ ആപ്പ് കണ്ടെത്തിയില്ല</string>
+    <string name="history">മാറ്റങ്ങളുടെ ചരിത്രം</string>
+    <string name="history_note">പിന്നീട് മാറ്റിയത് എന്ത്, എപ്പോൾ</string>
+    <string name="no_history">ഇതുവരെ തിരുത്തലുകൾ ഇല്ല</string>
+    <string name="wage">കൂലി</string>
+    <string name="changed_on">മാറ്റിയത് %1$s</string>
+    <string name="look">രൂപവും ഭാഷയും</string>
+    <string name="language">ഭാഷ</string>
+    <string name="same_as_phone">ഫോൺ പോലെ</string>
+    <string name="theme">തീം</string>
+    <string name="light">ലൈറ്റ്</string>
+    <string name="dark">ഡാർക്ക്</string>
+    <string name="theme_steel">സ്റ്റീൽ</string>
+    <string name="theme_indigo">ഇൻഡിഗോ</string>
+    <string name="theme_ocean">കടൽ</string>
+    <string name="theme_forest">കാട്</string>
+    <string name="theme_plum">പ്ലം</string>
+    <string name="theme_brick">ഇഷ്ടിക</string>
+    <string name="theme_graphite">ഗ്രാഫൈറ്റ്</string>
+    <string name="theme_copper">ചെമ്പ്</string>
+    <string name="phone_theme">ഫോൺ</string>
+    <string name="about">ആപ്പിനെക്കുറിച്ച്</string>
+    <string name="tips">നുറുങ്ങുകളും സൗകര്യങ്ങളും</string>
+    <string name="whats_new">പുതിയത് എന്ത്</string>
+    <string name="safe">എന്റെ വിവരങ്ങൾ സുരക്ഷിതമാണോ?</string>
+    <string name="safe_note">ഇന്റർനെറ്റ് ഇല്ല, അക്കൗണ്ട് ഇല്ല</string>
+    <string name="contact">ബന്ധപ്പെടുക</string>
+    <string name="updates">അപ്ഡേറ്റ് നോക്കുക</string>
+    <string name="updates_text">നിങ്ങളുടെ പതിപ്പ് *%1$s*. പുതിയത് ഉണ്ടെങ്കിൽ Google Play-യിൽ *Update* ബട്ടൺ കാണും.</string>
+    <string name="version_is">പതിപ്പ് %1$s</string>
+    <string name="open_play">Google Play തുറക്കുക</string>
+    <string name="opens_play">Google Play തുറക്കും</string>
+    <string name="no_play">ഈ ഫോണിൽ Google Play ഇല്ല</string>
+    <string name="rate">Crewbook-ന് റേറ്റിംഗ് കൊടുക്കുക</string>
+    <string name="feedback">അഭിപ്രായം അയയ്ക്കുക</string>
+    <string name="licences">ഓപ്പൺ സോഴ്സ് ലൈസൻസുകൾ</string>
+    <string name="crash_title">കഴിഞ്ഞ തവണ Crewbook നിന്നുപോയി</string>
+    <string name="crash_text">വിവരങ്ങൾ പകർത്തി ഞങ്ങൾക്ക് അയയ്ക്കാം. അതിൽ പേരുകളോ തുകകളോ ഇല്ല.</string>
+    <string name="crash_copy">വിവരങ്ങൾ പകർത്തുക</string>
+    <string-array name="tips">
+        <item>എല്ലാവരെയും ഒരുമിച്ച്|*പേരുകളിൽ* തൊട്ട് *സ്ഥലം* തിരഞ്ഞെടുക്കുക. അല്ലെങ്കിൽ കഴിഞ്ഞ ദിവസം *പോലെ തന്നെ* എന്നത് ഉപയോഗിക്കുക.</item>
+        <item>ഒരു ദിവസം രണ്ട് സൈറ്റ്|പേരിൽ തൊട്ട് *മറ്റൊരു സ്ഥലത്തും ജോലി ചെയ്തു* എന്നത് അമർത്തുക</item>
+        <item>ഒരു ദിവസത്തേക്ക് വേറെ കൂലി|പേരിൽ തൊട്ട് താഴെ തുക എഴുതുക</item>
+        <item>ശനിയാഴ്ച ശമ്പളം|ഓരോരുത്തർക്കും കിട്ടേണ്ടത് *ശമ്പളം* പേജിൽ കാണാം. കൊടുക്കാത്ത പണം *അടുത്ത ആഴ്ചയിലേക്ക്* തനിയെ മാറും.</item>
+        <item>ശമ്പള സ്ലിപ്പ്|*മലയാളത്തിലോ ഇംഗ്ലീഷിലോ*, ചിത്രമായോ PDF ആയോ</item>
+        <item>ഗാലറി|ഫോട്ടോയിലെ *വട്ടത്തിൽ* തൊട്ട് തിരഞ്ഞെടുത്ത് അയയ്ക്കാം</item>
+        <item>ബാക്കപ്പ്|*സെറ്റിംഗ്സ് → ബാക്കപ്പ് എടുക്കുക*: കണക്കുകളും ഫോട്ടോകളും ഒരു ഫയലിൽ. അത് ഈ ഫോണിന് പുറത്ത് സൂക്ഷിക്കുക.</item>
+    </string-array>
+    <string-array name="safe">
+        <item>*ഇന്റർനെറ്റ് അനുമതി ഇല്ല*: ആപ്പിന് തനിയെ ഒന്നും അയയ്ക്കാനാവില്ല</item>
+        <item>അക്കൗണ്ടും പരസ്യങ്ങളും ഇല്ല</item>
+        <item>കണക്കുകൾ *ഈ ഫോണിൽ* മാത്രം, അതിനാൽ ബാക്കപ്പ് എടുക്കുക</item>
+        <item>ബാക്കപ്പ് ഫയലിന് *പൂട്ടില്ല*: അത് കിട്ടുന്നവർക്ക് കൂലിവിവരങ്ങൾ വായിക്കാം</item>
+        <item>അയയ്ക്കുന്ന ഫോട്ടോയിൽ ലൊക്കേഷനോ കസ്റ്റമറുടെ പേരോ ഇല്ല</item>
+    </string-array>
+    <string-array name="new_1">
+        <item>ആദ്യ പതിപ്പ്: ജോലിക്കാർ, ആഴ്ച ശമ്പളം, സ്ലിപ്പ്, സൈറ്റുകൾ, ഗാലറി</item>
+    </string-array>
+    <string-array name="licences">
+        <item>AndroidX, Jetpack Compose|Apache License 2.0</item>
+        <item>Kotlin|Apache License 2.0</item>
+        <item>Plus Jakarta Sans|SIL Open Font License 1.1</item>
+    </string-array>
+</resources>
