@@ -101,7 +101,7 @@ object Pictures {
     /** Writes one file for sharing and opens the share sheet. */
     suspend fun shareFile(ctx: Context, name: String, type: String, write: (java.io.OutputStream) -> Unit): Boolean {
         val u = withContext(Dispatchers.IO) {
-            try { uri(ctx, File(ctx.cacheDir, "share/$name").apply { parentFile?.mkdirs(); outputStream().use(write) }) } catch (_: IOException) { null }
+            try { uri(ctx, File(ctx.cacheDir, "share/$name").apply { parentFile?.mkdirs(); outputStream().use(write) }) } catch (_: IOException) { null } catch (_: RuntimeException) { null } // the PDF maker reports trouble this way
         }
         return u != null && send(ctx, listOf(u), type)
     }

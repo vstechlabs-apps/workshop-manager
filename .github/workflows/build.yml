@@ -1,6 +1,6 @@
 name: Build
 
-# A push to main tests and builds. The test APK is a download of the run, never a public release, as long as the repo is public.
+# A push to main tests and builds. The test APK is handed over locked, never as a public release, as long as the repo is public.
 # No emulator here: that only runs on "Closed Release".
 on:
   push:
@@ -63,11 +63,20 @@ jobs:
           "$A" dump permissions app/build/outputs/apk/release/app-release.apk | tee perms.txt
           ! grep 'uses-permission' perms.txt | grep -v DYNAMIC_RECEIVER
 
-      - name: Keep the test APK
-        uses: actions/upload-artifact@v4
-        with: { name: test-apk, path: app/build/outputs/apk/release/app-release.apk, retention-days: 30 }
-
-      - name: Pictures of the screens
+      # Pictures of the screens as the tests saw them (made-up data). Overwrites one side branch.
+      - name: Save the screens to the screens branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: screens, path: app/build/screens, if-no-files-found: ignore, retention-days: 5 }
+        run: |
+          [ -d app/build/screens ] || exit 0
+          cd app/build/screens && git init -q -b screens && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screens of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screens
+
+      # The APK leaves here locked, since anyone can read a public repo. Whoever holds the key to test-apk.pem unlocks and signs it.
+      - name: Hand over the test APK
+        if: github.event_name == 'push'
+        run: |
+          mkdir apk && openssl cms -encrypt -aes256 -binary -stream -outform DER -in app/build/outputs/apk/release/app-release.apk -out apk/app.cms .github/test-apk.pem
+          cd apk && git init -q -b test-apk && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-apk

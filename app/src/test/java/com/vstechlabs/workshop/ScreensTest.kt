@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -38,6 +39,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -70,9 +72,11 @@ private object Sample {
     }
 }
 
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ScreensTest {
-    @get:Rule val rule = createEmptyComposeRule()
+    // Without this the screens' background work goes on in a wrong thread after a pause, which no phone does.
+    @get:Rule val rule = createEmptyComposeRule(StandardTestDispatcher())
     private val app get() = RuntimeEnvironment.getApplication() as App
     private lateinit var activity: MainActivity
     private var scenario: ActivityScenario<MainActivity>? = null
@@ -131,7 +135,8 @@ class ScreensTest {
         fill(Sample.shop()); start(); paint("05-today"); tap("Pay"); see("Left to pay"); paint("06-pay")
         val week = Week.of(Sample.today, shop.payDay); val due = Pay.slips(shop, week).filter { it.due > 0 }
         tap("Rajesh"); see("Send payslip"); paint("07-slip"); tap("Send payslip"); until("the share sheet") { shadowOf(activity).nextStartedActivity?.action == Intent.ACTION_CHOOSER }
-        tap("PDF"); until("the share sheet") { shadowOf(activity).nextStartedActivity?.action == Intent.ACTION_CHOOSER }
+        // Robolectric has no PDF maker, so here the app must say that it didn't work. The release check makes a real one.
+        tap("PDF"); until("the toast") { ShadowToast.getTextOfLatestToast() == "It could not be shared" }
         tap("English"); assertEquals("en", app.prefs.settings.value.slipLanguage); tap("Other amount"); see("Not paid out yet"); type("Amount", "100"); tap("Save"); assertEquals(100_00L, Pay.slip(shop, shop.worker(3)!!, week).paid)
         tap("+ Bonus"); type("Amount", "50"); type("Note (optional)", "Onam"); tap("Save"); see("Bonus · ₹50"); icon("Remove"); see("The change stays in the history"); tapLast("Remove")
         tap("Paid ₹", part = true); tap("Yes, paid"); see("Paid · ₹100"); assertEquals(0L, Pay.slip(shop, shop.worker(3)!!, week).due); icon("Back")
