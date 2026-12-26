@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.IdlingPolicies
 import com.vstechlabs.workshop.data.Backup
 import com.vstechlabs.workshop.data.PHONE
 import com.vstechlabs.workshop.data.Pictures
@@ -37,7 +38,9 @@ import com.vstechlabs.workshop.ui.WhatsNew
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.Duration
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
@@ -83,23 +86,27 @@ class ScreensTest {
     private val shop get() = app.store.shop.value
 
     /** Android remembers the folders of the first test's app for good; each test has an app of its own. */
-    @Before fun fresh() = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
+    @Before fun fresh() {
+        // A blinking cursor keeps Compose busy for ever, so the clock is moved by hand.
+        IdlingPolicies.setMasterPolicyTimeout(4, TimeUnit.SECONDS); rule.mainClock.autoAdvance = false
+        FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
+    }
     @After fun close() { scenario?.close() }
 
     private fun fill(s: Shop) { app.store.update { s }; app.store.settle() }
     private fun launch() = ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java))
-    private fun start() { scenario = launch().also { s -> s.onActivity { activity = it } }; rule.waitForIdle() }
-    private fun idle() { shadowOf(Looper.getMainLooper()).idle(); rule.mainClock.advanceTimeBy(32); rule.waitForIdle() }
+    private fun start() { scenario = launch().also { s -> s.onActivity { activity = it } }; idle() }
+    private fun idle() = repeat(3) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)); rule.mainClock.advanceTimeBy(120) }
     private fun until(what: String, ok: () -> Boolean) {
         val end = System.currentTimeMillis() + 15_000
-        while (!ok()) { if (System.currentTimeMillis() > end) throw AssertionError("Waited in vain for: $what\nOn screen: ${onScreen()}"); rule.mainClock.advanceTimeBy(48); idle(); Thread.sleep(5) }
+        while (!ok()) { if (System.currentTimeMillis() > end) throw AssertionError("Waited in vain for: $what\nOn screen: ${onScreen()}"); idle(); Thread.sleep(5) }
         idle()
     }
     private fun onScreen() = rule.onAllNodes(SemanticsMatcher("text") { SemanticsProperties.Text in it.config }).fetchSemanticsNodes().joinToString(" | ") { n -> n.config[SemanticsProperties.Text].joinToString() }
     private fun nodes(t: String, part: Boolean = false) = rule.onAllNodesWithText(t, substring = part)
     private fun see(t: String, part: Boolean = false) = until("\"$t\"") { nodes(t, part).fetchSemanticsNodes().isNotEmpty() }
     private fun gone(t: String) = until("no \"$t\"") { nodes(t).fetchSemanticsNodes().isEmpty() }
-    private fun SemanticsNodeInteraction.go() { runCatching { performScrollTo() }; performClick(); idle() }
+    private fun SemanticsNodeInteraction.go() { runCatching { performScrollTo() }; idle(); performClick(); idle() }
     private fun tap(t: String, part: Boolean = false) { see(t, part); nodes(t, part).onFirst().go() }
     private fun tapLast(t: String) { see(t); nodes(t).onLast().go() }
     private fun icon(d: String) { until("the button \"$d\"") { rule.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; rule.onAllNodesWithContentDescription(d).onFirst().go() }

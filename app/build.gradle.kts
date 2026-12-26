@@ -53,7 +53,7 @@ android {
         isIncludeAndroidResources = true
         all {
             it.maxHeapSize = "2g"
-            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; events("failed") }
+            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; events("started", "failed"); showStandardStreams = false }
             it.extensions.configure<JacocoTaskExtension> { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }
         }
     }

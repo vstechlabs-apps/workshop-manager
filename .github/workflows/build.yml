@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -42,6 +42,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon :app:createDebugUnitTestCoverageReport :app:assembleRelease --continue 2>&1 | tee build.log
+        timeout-minutes: 14
 
       - name: Enough of the code is tested
         run: |
@@ -50,7 +51,7 @@ jobs:
 
       # Overwrites one side branch, so a failed build can be read without opening GitHub.
       - name: Save the log of a failed build to the build-log branch
-        if: failure()
+        if: failure() || cancelled()
         run: |
           mkdir out && tail -c 400000 build.log > out/build.log && cd out && git init -q -b build-log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Failed build ${{ github.run_number }}"
