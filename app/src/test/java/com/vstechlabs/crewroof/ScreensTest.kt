@@ -186,7 +186,7 @@ class ScreensTest {
         type("Search", "gate"); see("Nothing found"); type("Search", "ss"); tap("Railing 2"); icon("Choose SS railing"); see("Share 1"); tapLast("SS railing"); tap("Share ", part = true); until("the share sheet") { shadowOf(activity).nextStartedActivity?.action == Intent.ACTION_CHOOSER }; paint("14-gallery")
         val sent = BitmapFactory.decodeFile(File(app.cacheDir, "share/work-1.jpg").path); assertTrue("the shop's name is under the photo", sent.height > 1024 && sent.height != 1200); keep(sent, "15-shared")
         tap("Business name and number under the photos"); assertFalse(app.prefs.settings.value.stamp); icon("Cancel")
-        tap("SS railing"); icon("Edit"); type("What it shows (optional)", "Steel railing"); tap("Gate"); tap("Save"); see("Steel railing"); icon("Back"); tap("All"); icon("Choose Steel railing"); icon("Delete"); tapLast("Delete"); until("one left") { shop.photos.size == 1 }; assertEquals(1, Pictures.dir(app).listFiles()!!.size)
+        tap("SS railing"); icon("Edit"); type("What it shows (optional)", "Steel railing"); tap("Gate"); tap("Save"); see("Steel railing"); icon("Back"); type("Search", ""); tap("All"); icon("Choose Steel railing"); icon("Delete"); tapLast("Delete"); until("one left") { shop.photos.size == 1 }; assertEquals(1, Pictures.dir(app).listFiles()!!.size)
     }
 
     // ---- records
