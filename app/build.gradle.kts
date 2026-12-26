@@ -74,4 +74,5 @@ dependencies {
     testImplementation(libs.robolectric) // Android itself, on the computer
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test)
+    testImplementation(libs.espresso)
 }
