@@ -136,7 +136,7 @@ fun ToolForm(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modifie
 /** Which tools, where to, and on what day. */
 @Composable
 fun MoveScreen(app: App, shop: Shop, tool: Long, site: Long, today: LocalDate, modifier: Modifier, nav: Nav) {
-    var chosen by rememberSaveable { mutableStateOf(if (tool == 0L) arrayListOf() else arrayListOf(tool)) }
+    var chosen by rememberSaveable { mutableStateOf(if (tool == 0L) arrayListOf<Long>() else arrayListOf(tool)) }
     var to by rememberSaveable { mutableLongStateOf(site) }
     var date by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     var calendar by remember { mutableStateOf(false) }
