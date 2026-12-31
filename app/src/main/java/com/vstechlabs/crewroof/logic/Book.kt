@@ -39,6 +39,18 @@ object Book {
     fun assign(s: Shop, workers: Collection<Long>, date: Long, site: Long?, now: Long): Shop =
         workers.fold(s) { a, w -> newDay(a, w, date, if (site == null) emptyList() else listOf(Part(site, a.full)))?.let { setDay(a, it, now) } ?: a }
 
+    private const val SLOT = 30
+
+    /** A whole day at several places: equal shares in half hours, and what is left over goes to the first. */
+    fun share(sites: List<Long>, full: Int): List<Part> {
+        val each = full / sites.size.coerceAtLeast(1) / SLOT * SLOT
+        return sites.mapIndexed { i, x -> Part(x, if (i == 0) full - each * (sites.size - 1) else each) }
+    }
+
+    /** Sends several workers to the same places on one day. */
+    fun assignShared(s: Shop, workers: Collection<Long>, date: Long, sites: List<Long>, now: Long): Shop =
+        workers.fold(s) { a, w -> newDay(a, w, date, share(sites, a.full))?.let { setDay(a, it, now) } ?: a }
+
     /** The last day before [date] on which anyone worked. */
     fun lastWorkDay(s: Shop, date: Long): Long? = s.days.filter { it.date < date && !it.absent }.maxOfOrNull { it.date }
 

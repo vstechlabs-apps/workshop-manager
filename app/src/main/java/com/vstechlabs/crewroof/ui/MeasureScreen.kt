@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 @Composable
 private fun rateLine(x: Rate): String {
     val area = Office.measured(x); val unit = word(x.unit)
-    return when { x.unit == Units.LUMP -> unit; area == 0L -> stringResource(R.string.rate_per, Rupee.text(x.rate), unit); else -> Office.quantity(area) + " $unit × " + Rupee.text(x.rate) }
+    return when { x.rate == 0L -> stringResource(R.string.unpriced); x.unit == Units.LUMP -> stringResource(R.string.fixed_price); area == 0L -> stringResource(R.string.rate_per, Rupee.text(x.rate), unit); else -> Office.quantity(area) + " $unit × " + Rupee.text(x.rate) }
 }
 
 /** On the page of a site that is paid by its size: the agreed rates, what was measured, and telling the client. */
@@ -57,14 +57,14 @@ fun MeasuredWork(app: App, shop: Shop, s: Site, today: LocalDate, nav: Nav) = Co
     val rates = Office.rates(shop, s.id)
     SectionLabel(stringResource(R.string.measured_work))
     rates.forEach { x ->
-        CardRow(x.name, rateLine(x), { if (x.unit == Units.LUMP) nav.go("editrate/${s.id}/${x.id}") else nav.go("measure/${x.id}") }) {
-            if (Office.measured(x) > 0) Text(Rupee.text(Office.amount(x)), style = MaterialTheme.typography.titleSmall) else Tag(stringResource(R.string.measure_it))
+        CardRow(x.name, rateLine(x), { if (x.unit == Units.LUMP || x.rate == 0L) nav.go("editrate/${s.id}/${x.id}") else nav.go("measure/${x.id}") }) {
+            if (Office.unready(x)) Tag(stringResource(if (x.rate == 0L) R.string.set_price else R.string.measure_it)) else Text(Rupee.text(Office.amount(x)), style = MaterialTheme.typography.titleSmall)
         }
     }
     SoftButton("+ " + stringResource(R.string.add_rate), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { nav.go("editrate/${s.id}/0") }
-    if (rates.any { Office.measured(it) > 0 }) Panel(Modifier.padding(top = 10.dp)) {
+    if (rates.any { !Office.unready(it) }) Panel(Modifier.padding(top = 10.dp)) {
         val price = Office.price(shop, s)
-        if (price != null) Pair2(stringResource(R.string.price_measured), Rupee.text(price), strong = true) else Text(stringResource(R.string.not_all_measured), style = MaterialTheme.typography.bodyMedium)
+        if (price != null) Pair2(stringResource(if (Office.byTape(rates)) R.string.price_measured else R.string.total), Rupee.text(price), strong = true) else Text(stringResource(R.string.not_all_measured), style = MaterialTheme.typography.bodyMedium)
         if (price != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SoftButton(stringResource(R.string.tell_client), Modifier.weight(0.6f)) { Links.message(ctx, s.phone, measureMessage(SlipText.inLanguage(ctx, settings.paperLanguage), shop, s, price)) }
             SoftButton("PDF", Modifier.weight(0.4f)) {
@@ -78,23 +78,25 @@ fun MeasuredWork(app: App, shop: Shop, s: Site, today: LocalDate, nav: Nav) = Co
 /** What was measured and what it comes to, as a message. [ctx] must already be in the client's language. */
 fun measureMessage(ctx: Context, shop: Shop, s: Site, price: Long): String {
     val gst = Office.gst(shop, s.id)
-    val lines = Office.rates(shop, s.id).map { x ->
+    val all = Office.rates(shop, s.id); val tape = Office.byTape(all)
+    val lines = all.map { x ->
         if (x.unit == Units.LUMP) "${x.name}: ${Rupee.text(x.rate)}" else "${x.name}: ${Office.quantity(Office.measured(x))} ${word(ctx, x.unit)} × ${Rupee.text(x.rate)} = ${Rupee.text(Office.amount(x))}"
     }
-    val less = price - Office.rates(shop, s.id).sumOf(Office::amount)
+    val less = price - all.sumOf(Office::amount)
     val discount = if (less != 0L) ctx.getString(R.string.discount) + ": " + Rupee.text(less) else ""
-    val total = ctx.getString(R.string.price_measured) + ": " + Rupee.text(price) + if (gst > 0) " + GST $gst%" else ""
-    return (listOf(ctx.getString(R.string.measure_hello, s.client)) + lines + discount + total + listOf(shop.name, shop.phone).filter { it.isNotEmpty() }.joinToString(", ")).filter { it.isNotEmpty() }.joinToString("\n")
+    val total = ctx.getString(if (tape) R.string.price_measured else R.string.total) + ": " + Rupee.text(price) + if (gst > 0) " + GST $gst%" else ""
+    return (listOf(ctx.getString(if (tape) R.string.measure_hello else R.string.price_hello, s.client)) + lines + discount + total + listOf(shop.name, shop.phone).filter { it.isNotEmpty() }.joinToString(", ")).filter { it.isNotEmpty() }.joinToString("\n")
 }
 
-/** What is paid by its size, and at what rate. */
+/** One item of the work: a fixed price, or a rate and what it is measured in. */
 @Composable
 fun RateForm(app: App, shop: Shop, site: Long, id: Long, modifier: Modifier, nav: Nav) {
     val old = shop.rate(id)
-    val first = shop.site(site)?.work?.let { word(it) }.orEmpty()
-    var name by rememberSaveable { mutableStateOf(old?.name ?: first) }
-    var unit by rememberSaveable { mutableStateOf(old?.unit ?: Units.SQFT) }
-    var rate by rememberSaveable { mutableStateOf(old?.let { Rupee.typed(it.rate) } ?: "") }
+    var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
+    var fixed by rememberSaveable { mutableStateOf(old?.unit == Units.LUMP) }
+    var size by rememberSaveable { mutableStateOf(old?.unit?.takeIf { it != Units.LUMP } ?: Units.SQFT) }
+    val unit = if (fixed) Units.LUMP else size
+    var rate by rememberSaveable { mutableStateOf(old?.takeIf { it.rate > 0 }?.let { Rupee.typed(it.rate) } ?: "") }
     val paise = Rupee.parse(rate) ?: 0
     var sure by remember { mutableStateOf(false) }
     Column(modifier.imePadding()) {
@@ -102,9 +104,10 @@ fun RateForm(app: App, shop: Shop, site: Long, id: Long, modifier: Modifier, nav
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
             Panel {
                 Field(stringResource(R.string.what_work), name) { name = it }
-                UnitChoice(unit) { unit = it }
-                MoneyField(stringResource(if (unit == Units.LUMP) R.string.amount else R.string.price_for_one), rate, last = true) { rate = it }
-                if (old != null && old.parts.isNotEmpty() && unit != old.unit) Text(stringResource(R.string.unit_clears), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Segments(listOf(true to stringResource(R.string.fixed_price), false to stringResource(R.string.by_measure)), fixed) { fixed = it }
+                if (!fixed) UnitChoice(size, Units.ALL - Units.LUMP) { size = it }
+                MoneyField(stringResource(if (fixed) R.string.amount else R.string.price_for_one), rate, last = true) { rate = it }
+                if (old != null && old.unit != Units.LUMP && old.parts.isNotEmpty() && unit != old.unit) Text(stringResource(R.string.unit_clears), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             if (old != null) TextButton({ sure = true }, Modifier.padding(horizontal = 16.dp)) { Text(stringResource(R.string.delete)) }
         }
@@ -193,10 +196,10 @@ private fun Side(name: String, feet: String, inch: String, onFeet: (String) -> U
 
 /** The usual units and one of the user's own. */
 @Composable
-fun UnitChoice(unit: String, onUnit: (String) -> Unit) {
+fun UnitChoice(unit: String, all: List<String> = Units.ALL, onUnit: (String) -> Unit) {
     var own by rememberSaveable { mutableStateOf("") }
     Text(stringResource(R.string.unit), style = MaterialTheme.typography.titleSmall)
-    Choices(Book.choices(Units.ALL, unit).map { it to word(it) }, unit, onPick = onUnit)
+    Choices(Book.choices(all, unit).map { it to word(it) }, unit, onPick = onUnit)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Field(stringResource(R.string.own_unit), own, Modifier.weight(1f)) { own = it }
         RoundButton(Ic.TICK, stringResource(R.string.add_name, stringResource(R.string.own_unit)), MaterialTheme.colorScheme.primaryContainer, enabled = Book.entry(own).isNotEmpty()) { onUnit(Book.entry(own)); own = "" }

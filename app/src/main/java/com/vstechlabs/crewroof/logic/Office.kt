@@ -51,12 +51,28 @@ object Office {
     fun amount(x: Rate): Long = Pay.share(x.rate, measured(x), 100).coerceAtMost(Rupee.MAX)
     fun rates(s: Shop, site: Long) = s.rates.filter { it.site == site }
 
+    /** Has no price yet, or isn't measured yet. */
+    fun unready(x: Rate) = x.rate == 0L || measured(x) == 0L
+
+    /** Something here is measured, so the client gets measurements and not only prices. */
+    fun byTape(all: List<Rate>) = all.any { it.unit != Units.LUMP }
+
+    /**
+     * Keeps the priced items of a site in step with its kinds of work: one without a price for each [added] kind, and none for a [dropped] kind
+     * that never got its price. A single kind of work is usually measured, several usually have a price each.
+     */
+    fun plan(s: Shop, site: Long, added: List<String>, dropped: List<String> = emptyList()): Shop {
+        val kept = s.copy(rates = s.rates.filterNot { it.site == site && it.rate == 0L && it.name in dropped })
+        val unit = if ((s.site(site) ?: return s).more.isEmpty()) Units.SQFT else Units.LUMP
+        return added.filter { n -> rates(kept, site).none { it.name.equals(n, ignoreCase = true) } }.fold(kept) { a, n -> saveRate(a, Rate(0, site, n, unit, 0)) }
+    }
+
     /** The price of the work before GST: what was agreed, or what the measuring came to. Null while that isn't known. */
     fun price(s: Shop, x: Site): Long? {
         if (!x.measured) return x.price.takeIf { it > 0 }
         val all = rates(s, x.id)
-        // One rate not measured yet would make the whole price, and the profit, look too small.
-        if (all.isEmpty() || all.any { measured(it) == 0L }) return null
+        // One item without a price or not measured yet would make the whole price, and the profit, look too small.
+        if (all.isEmpty() || all.any(::unready)) return null
         return (all.sumOf(::amount) - (quoteOf(s, x.id)?.discount ?: 0)).coerceAtLeast(0)
     }
 
@@ -99,7 +115,7 @@ object Office {
         if (p.kind != PaperKind.QUOTE || p.site != 0L) return s
         val id = s.nextId
         val byTape = p.items.any(::open)
-        val made = save(Book.saveSite(s, Site(0, p.client, p.work, p.place, price = if (byTape) 0 else sum(p).taxable, measured = byTape)), p.copy(site = id))
+        val made = save(Book.saveSite(s, Site(0, p.client, p.work, p.place, price = if (byTape) 0 else sum(p).taxable, measured = byTape, more = p.more)), p.copy(site = id))
         if (!byTape) return made
         // Lines whose size is known already are measured; the others wait.
         return p.items.fold(made) { a, i -> saveRate(a, Rate(0, id, i.name, i.unit, i.rate, if (open(i)) emptyList() else listOf(Measure("", i.size, i.quantity)))) }
@@ -134,7 +150,7 @@ object Office {
         }
         val rent = rents(s, x, today).map { (y, days) -> Item(w.rent(s.tool(y.tool)!!), Units.DAY, "$days", days * 100L, y.rent) }
         val spends = s.spends.filter { it.site == site && it.billed }.sortedBy { it.date }.map { Item(listOf(it.name, it.quantity).filter { t -> t.isNotEmpty() }.joinToString(", "), Units.LUMP, "", 100, it.amount) }
-        return Paper(0, PaperKind.BILL, 0, x.client, x.place, x.work, today, work + rent + spends, quoteOf(s, site)?.gst ?: 0, (if (x.measured) quoteOf(s, site) else quote)?.discount ?: 0, "", site)
+        return Paper(0, PaperKind.BILL, 0, x.client, x.place, x.work, today, work + rent + spends, quoteOf(s, site)?.gst ?: 0, (if (x.measured) quoteOf(s, site) else quote)?.discount ?: 0, "", site, x.more)
     }
 
     private fun rents(s: Shop, x: Site, today: Long): List<Pair<Stay, Int>> =

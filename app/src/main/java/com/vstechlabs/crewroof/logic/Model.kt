@@ -36,7 +36,11 @@ data class Site(
     val price: Long = 0, val rent: Boolean = labourOnly, val ended: Long = 0, val phone: String = "",
     /** The price comes from [Rate]s and what was measured, not from [price]. */
     val measured: Boolean = false,
-)
+    /** Other kinds of work at the same site, after [work]. */
+    val more: List<String> = emptyList(),
+) {
+    val works get() = listOf(work) + more
+}
 
 /**
  * Something that goes from site to site. An own tool has a [rent] per day; one that is [hired] in has the [cost] per day that we pay, and
@@ -80,8 +84,10 @@ enum class PaperKind { QUOTE, BILL }
 /** A quotation or a bill. It keeps its own lines, so one that was sent never changes by itself. [site] 0 = none yet. */
 data class Paper(
     val id: Long, val kind: PaperKind, val number: Long, val client: String, val place: String, val work: String, val date: Long,
-    val items: List<Item> = emptyList(), val gst: Int = 0, val discount: Long = 0, val note: String = "", val site: Long = 0,
-)
+    val items: List<Item> = emptyList(), val gst: Int = 0, val discount: Long = 0, val note: String = "", val site: Long = 0, val more: List<String> = emptyList(),
+) {
+    val works get() = listOf(work) + more
+}
 
 /** Some hours of one day at one place. */
 data class Part(val site: Long, val minutes: Int, val ot: Int = 0)

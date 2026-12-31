@@ -276,6 +276,36 @@ class TapeTest {
     }
 }
 
+/** Several kinds of work at one site, and one worker at several sites. */
+class SeveralTest {
+    private val words = Office.Words("Labour", { it.code }, "Gate, Roofing")
+    private val base = BASE.copy(sites = BASE.sites + Site(5, "Mary", Work.GATE, measured = true, more = listOf(Work.ROOFING)))
+
+    @Test fun sharedDay() {
+        assertEquals(listOf(Part(3, 240), Part(4, 240)), Book.share(listOf(3, 4), 480)); assertEquals("the rest goes to the first", listOf(180, 150, 150), Book.share(listOf(3, 4, 0), 480).map { it.minutes }); assertTrue(Book.share(emptyList(), 480).isEmpty())
+        val s = Book.assignShared(BASE, listOf(1, 2, 99), day(21), listOf(3, 0), NOW); assertEquals(2, s.days.size); assertEquals(listOf(Part(3, 240), Part(0, 240)), s.day(1, day(21))!!.parts)
+        assertEquals("the same wage as a day at one place", Pay.of(Book.assign(BASE, listOf(1), day(21), 3, NOW).days[0]), Pay.of(s.day(1, day(21))!!))
+    }
+
+    @Test fun itemsWithTheirOwnPrices() {
+        var s = Office.plan(base, 5, listOf("Gate", "Roofing")); assertEquals(listOf("Gate" to Units.LUMP, "Roofing" to Units.LUMP), s.rates.map { it.name to it.unit }); assertNull("no prices yet", Office.price(s, s.site(5)!!)); assertTrue(Office.rates(s, 5).all(Office::unready))
+        s = Office.saveRate(s, s.rates[0].copy(rate = 46800_00)); assertNull("one is still open", Office.price(s, s.site(5)!!)); assertFalse(Office.byTape(s.rates))
+        s = Office.saveRate(s, Office.changeRate(s.rates[1], "Roofing", Units.SQFT, 85_00)); assertTrue(Office.byTape(s.rates)); s = Office.setPart(s, s.rates[1].id, -1, Measure("", "10 x 10", 100_00)); assertEquals(46800_00L + 8500_00, Office.price(s, s.site(5)!!))
+        val b = Office.bill(s, 5, day(2), words)!!; assertEquals(listOf("Gate", "Roofing"), b.items.map { it.name }); assertEquals(s.site(5)!!.works, b.works); assertEquals(Office.price(s, s.site(5)!!), Office.sum(b).total)
+    }
+
+    @Test fun itemsFollowTheKindsOfWork() {
+        var s = Office.plan(base, 5, listOf("Gate", "Roofing")); s = Office.saveRate(s, s.rates[0].copy(rate = 5_00))
+        s = Office.plan(s, 5, listOf("Grill", "gate"), listOf("Gate", "Roofing")); assertEquals("a priced item stays, an empty one goes, none twice", listOf("Gate", "Grill"), s.rates.map { it.name }); assertEquals(s, Office.plan(s, 99, listOf("x")))
+        assertEquals("a single work is usually measured", Units.SQFT, Office.plan(base.copy(sites = listOf(Site(5, "Mary", Work.ROOFING, measured = true))), 5, listOf("Roofing")).rates.single().unit)
+    }
+
+    @Test fun onePriceAndQuotation() {
+        val one = base.copy(sites = listOf(Site(5, "Mary", Work.GATE, price = 9000_00, more = listOf(Work.ROOFING)))); assertEquals(listOf("Gate, Roofing"), Office.bill(one, 5, day(2), words)!!.items.map { it.name })
+        var s = Office.save(BASE, Paper(0, PaperKind.QUOTE, 0, "Asha", "", Work.GATE, day(1), listOf(Item("Gate", Units.LUMP, "", 100, 1_00)), more = listOf(Work.GRILL))); s = Office.accept(s, s.papers[0].id); assertEquals(listOf(Work.GATE, Work.GRILL), s.sites.last().works); assertEquals(s, Codec.decode(Codec.encode(s)))
+    }
+}
+
 /** Vishnu's example: a roof at so much per sq ft, measured when the work is done. */
 class MeasuredWorkTest {
     private val roof = BASE.let { b -> b.copy(sites = b.sites + Site(5, "Mary", "Roofing", measured = true)) }
@@ -426,8 +456,8 @@ class CodecTest {
         val old = "CREWROOF\t1\nS\tShop\t000\tSATURDAY\t480\t9\tWELDING\t@WELDER\\n@HELPER\t@GATE\nW\t1\tA\t@WELDER\t100000\t13000\t1\nP\t2\tT\t@GATE\tAluva\t\t0\t0\nP\t3\tJ\t@GATE\t\t\t1\t1\nD\t1\t20000\t100000\t13000\t480\t2:480:0\nM\t4\t1\tADVANCE\t20000\t20000\t500\t\nG\ta-1.jpg\t@GATE\tx\t5\nC\t1\t1\t20000\tDAY\ta\tb\nE\t8\n"
         val s = Codec.decode(old)!!; assertEquals(listOf(false, true), s.sites.map { it.rent }); assertTrue(s.useTools && s.usePapers); assertEquals(1000_00L, Pay.of(s.days.single())); assertEquals(s, Codec.decode(Codec.encode(s)))
         // 0.2.0 had no phone number of the client.
-        val new = Codec.encode(BASE); assertEquals(BASE, Codec.decode(new.lines().joinToString("\n") { if (it.startsWith("P\t")) it.substringBeforeLast("\t").substringBeforeLast("\t") else it }))
-        val phone = BASE.copy(sites = listOf(BASE.sites[0].copy(phone = "+91 0", measured = true))); assertEquals(phone, Codec.decode(Codec.encode(phone)))
+        val new = Codec.encode(BASE); assertEquals(BASE, Codec.decode(new.lines().joinToString("\n") { if (it.startsWith("P\t")) it.substringBeforeLast("\t").substringBeforeLast("\t").substringBeforeLast("\t") else it }))
+        val phone = BASE.copy(sites = listOf(BASE.sites[0].copy(phone = "+91 0", measured = true, more = listOf("Gate")))); assertEquals(phone, Codec.decode(Codec.encode(phone)))
     }
 
     @Test fun years() {

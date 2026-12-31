@@ -167,6 +167,13 @@ fun <T> Choices(options: List<Pair<T, String>>, selected: T?, modifier: Modifier
         options.forEach { (v, label) -> Pill(label, v == selected) { onPick(v) } }
     }
 
+/** Several of these can be chosen; [onPick] gets them in the order they were tapped. */
+@Composable
+fun Several(options: List<Pair<String, String>>, chosen: List<String>, onPick: (List<String>) -> Unit) =
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (v, label) -> Pill(label, v in chosen) { onPick(if (v in chosen) chosen - v else chosen + v) } }
+    }
+
 @Composable
 fun Pill(label: String, on: Boolean, modifier: Modifier = Modifier, off: Color = MaterialTheme.colorScheme.primaryContainer, onClick: () -> Unit) = Box(
     modifier.clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else off).selectable(on, role = Role.RadioButton, onClick = onClick)

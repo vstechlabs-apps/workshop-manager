@@ -39,7 +39,7 @@
     <string name="same_as">Same as %1$s</string>
     <string name="where">Where?</string>
     <string name="workshop">Workshop</string>
-    <string name="tap_to_change">Tap a name to change hours, overtime or place</string>
+    <string name="tap_to_change">Tap a name to change hours or overtime, or to add another place</string>
     <string name="give_advance">Cash advance</string>
     <string name="start_here">Start here</string>
     <string name="shop_name">Business name</string>
@@ -327,16 +327,16 @@
     <string name="folder_bad">No CrewRoof copies were found in this folder</string>
     <string name="fixed_price">Fixed price</string>
     <string name="by_measure">By measurement</string>
-    <string name="by_measure_note">Agree a rate such as ₹85 per sq ft now, and measure when the work is done. After saving, add the rate.</string>
-    <string name="measured_work">Rates and measurements</string>
-    <string name="add_rate">Add a rate</string>
+    <string name="by_measure_note">Agree a rate such as ₹85 per sq ft now, and measure when the work is done. After saving, set the rate.</string>
+    <string name="measured_work">Items and prices</string>
+    <string name="add_rate">Add an item</string>
     <string name="rate_per">%1$s per %2$s</string>
     <string name="rate_open">%1$s per %2$s, measured at the end</string>
     <string name="rate_total">%1$s, total</string>
     <string name="measure_it">Measure</string>
     <string name="measured">Measured</string>
     <string name="not_measured">Not measured yet. The profit shows after measuring.</string>
-    <string name="not_all_measured">Not everything is measured yet</string>
+    <string name="not_all_measured">Some items still need a price or measuring</string>
     <string name="price_measured">Price by measurement</string>
     <string name="tell_client">Tell the client</string>
     <string name="measure_hello">Hello %1$s, the work is measured:</string>
@@ -363,6 +363,18 @@
     <string name="open_note">Work that is measured at the end is not in this total.</string>
     <string name="measurements">Measurements</string>
     <string name="gst_extra">GST %1$d%% is added on the bill.</string>
+    <string name="works_choose">Work: choose one or more</string>
+    <string name="one_price">One price for all</string>
+    <string name="price_each">Price per item</string>
+    <string name="price_each_note">Each item gets its own price: fixed, or a rate such as ₹85 per sq ft that is measured at the end. After saving, set the prices.</string>
+    <string name="unpriced">No price yet</string>
+    <string name="set_price">Set price</string>
+    <string name="items_unpriced">Some items have no price yet. The profit shows after that.</string>
+    <string name="price_hello">Hello %1$s, this is the price of the work:</string>
+    <string name="price">Price</string>
+    <string name="several_places">Several places</string>
+    <string name="several_note">Choose two or more. The hours are shared equally; tap the name afterwards to change them.</string>
+    <string name="put_at">Save: %1$d places</string>
     <string name="work_gate">Gate</string>
     <string name="work_grill">Grill</string>
     <string name="work_car_porch">Car porch</string>
@@ -468,6 +480,10 @@
         <item>Records stay on *this phone*, so make backups</item>
         <item>A backup file is *not locked*: whoever has it can read the wages</item>
         <item>Shared photos carry no location and no client name</item>
+    </string-array>
+    <string-array name="new_5">
+        <item>*One worker at several sites*: on Today tap the name, then *Several places*. The hours are shared and can be changed</item>
+        <item>*Several items at one site*, such as gate and roofing, with one price for all or a price for each</item>
     </string-array>
     <string-array name="new_4">
         <item>*Rate per sq ft, measured at the end*: for roofing and similar work. Agree the rate, measure in feet and inches, and the app works out the price</item>

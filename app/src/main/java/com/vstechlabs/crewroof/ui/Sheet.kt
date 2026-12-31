@@ -61,7 +61,7 @@ class PaperText(
         /** Every part that was measured at a site, so the client can check it with his own tape. */
         fun measured(ctx: Context, s: Shop, x: Site, today: LocalDate, price: Long): PaperText {
             fun t(id: Int, vararg a: Any) = ctx.getString(id, *a)
-            val gst = Office.gst(s, x.id); val all = Office.rates(s, x.id); val sum = all.sumOf(Office::amount)
+            val gst = Office.gst(s, x.id); val all = Office.rates(s, x.id); val sum = all.sumOf(Office::amount); val tape = Office.byTape(all)
             val rows = all.flatMap { r ->
                 val unit = word(ctx, r.unit)
                 if (r.unit == Units.LUMP) listOf(Row(r.name, "", Rupee.text(r.rate)))
@@ -69,8 +69,8 @@ class PaperText(
                     Row(t(R.string.rate_total, r.name), Office.quantity(Office.measured(r)) + " $unit × " + Rupee.text(r.rate), Rupee.text(Office.amount(r)))
             }
             return PaperText(
-                head(ctx, s), t(R.string.measurements), "", today.text(ctx.resources.configuration.locales[0], "d MMM yyyy"), listOf(x.client, x.place).filter { it.isNotEmpty() }, listOf(t(R.string.for_whom), t(R.string.work), t(R.string.amount)),
-                rows, if (sum != price) listOf(t(R.string.discount) to Rupee.text(price - sum)) else emptyList(), t(R.string.price_measured) to Rupee.text(price), emptyList(), listOf(if (gst > 0) t(R.string.gst_extra, gst) else "").filter { it.isNotEmpty() },
+                head(ctx, s), t(if (tape) R.string.measurements else R.string.price), "", today.text(ctx.resources.configuration.locales[0], "d MMM yyyy"), listOf(x.client, x.place).filter { it.isNotEmpty() }, listOf(t(R.string.for_whom), t(R.string.work), t(R.string.amount)),
+                rows, if (sum != price) listOf(t(R.string.discount) to Rupee.text(price - sum)) else emptyList(), t(if (tape) R.string.price_measured else R.string.total) to Rupee.text(price), emptyList(), listOf(if (gst > 0) t(R.string.gst_extra, gst) else "").filter { it.isNotEmpty() },
             )
         }
     }

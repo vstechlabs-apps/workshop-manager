@@ -77,7 +77,7 @@ fun reminder(app: App, shop: Shop, s: Site, amount: Long): String {
     val settings by app.prefs.settings.collectAsStateWithLifecycle()
     val ctx = SlipText.inLanguage(LocalContext.current, settings.paperLanguage)
     return listOf(
-        ctx.getString(R.string.reminder, s.client, word(ctx, s.work), Rupee.text(amount)), if (shop.payTo.isEmpty()) "" else ctx.getString(R.string.pay_to_line, shop.payTo),
+        ctx.getString(R.string.reminder, s.client, works(ctx, s), Rupee.text(amount)), if (shop.payTo.isEmpty()) "" else ctx.getString(R.string.pay_to_line, shop.payTo),
         listOf(shop.name, shop.phone).filter { it.isNotEmpty() }.joinToString(", "),
     ).filter { it.isNotEmpty() }.joinToString("\n")
 }

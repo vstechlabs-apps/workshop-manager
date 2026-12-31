@@ -80,21 +80,21 @@ fun PaperForm(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modifi
     val old = shop.paper(id)
     var client by rememberSaveable { mutableStateOf(old?.client ?: "") }
     var place by rememberSaveable { mutableStateOf(old?.place ?: "") }
-    var work by rememberSaveable { mutableStateOf(old?.work ?: shop.works.first()) }
+    var works by rememberSaveable { mutableStateOf(ArrayList(old?.works.orEmpty())) }
     var date by rememberSaveable { mutableLongStateOf(old?.date ?: today.toEpochDay()) }
     var calendar by remember { mutableStateOf(false) }
     Column(modifier.imePadding()) {
         ScreenTitle(if (old == null) stringResource(R.string.new_quote) else old.title(), onBack = nav::back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
             Panel { Field(stringResource(R.string.client), client) { client = it }; Field(stringResource(R.string.place), place, last = true) { place = it } }
-            Panel { Text(stringResource(R.string.work), style = MaterialTheme.typography.titleSmall); Choices(Book.choices(shop.works, old?.work).map { it to word(it) }, work) { work = it } }
+            Panel { Text(stringResource(R.string.works_choose), style = MaterialTheme.typography.titleSmall); Several((shop.works + old?.works.orEmpty()).distinct().map { it to word(it) }, works) { works = ArrayList(it) } }
             CardRow(stringResource(R.string.date), day(date).text(locale(), "EEEE, d MMMM"), { calendar = true }) { Line(Ic.DATE, 22.dp, MaterialTheme.colorScheme.primary) }
         }
-        MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), client.isNotBlank()) {
+        MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), client.isNotBlank() && works.isNotEmpty()) {
             var made = 0L
             app.store.update { s ->
                 if (old == null) made = s.nextId
-                Office.save(s, (s.paper(id) ?: Paper(0, PaperKind.QUOTE, 0, "", "", "", 0)).copy(client = client.trim(), place = place.trim(), work = work, date = date))
+                Office.save(s, (s.paper(id) ?: Paper(0, PaperKind.QUOTE, 0, "", "", "", 0)).copy(client = client.trim(), place = place.trim(), work = works.first(), more = works.drop(1), date = date))
             }
             if (old == null) nav.swap("paper/$made") else nav.back()
         }

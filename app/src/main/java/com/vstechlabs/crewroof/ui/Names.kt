@@ -50,8 +50,11 @@ val MoneyKind.label: Int
         MoneyKind.PAID -> R.string.paid
     }
 
+/** Every kind of work at a site: "Gate, Roofing". */
+fun works(ctx: Context, s: Site): String = s.works.joinToString(", ") { word(ctx, it) }
+
 @Composable
-fun Site.title() = "$client · ${word(work)}"
+fun Site.title(): String { LocalConfiguration.current; return "$client · ${works(LocalContext.current, this)}" }
 
 @Composable
 fun Shop.siteName(id: Long) = if (id == Shop.WORKSHOP) stringResource(R.string.workshop) else site(id)?.title() ?: "–"

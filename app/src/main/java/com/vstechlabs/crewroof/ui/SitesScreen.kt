@@ -102,7 +102,7 @@ fun SiteScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modif
                     Figure(Rupee.text(x.spent), stringResource(R.string.spent), Modifier.weight(1f), strong = profit == null)
                     x.income?.let { Figure(Rupee.text(it), stringResource(R.string.income), Modifier.weight(1f)) }
                 }
-                if (x.income == null) Text(stringResource(if (s.measured) R.string.not_measured else R.string.no_price), style = MaterialTheme.typography.bodySmall)
+                if (x.income == null) Text(stringResource(if (!s.measured) R.string.no_price else if (Office.rates(shop, id).any { it.rate == 0L }) R.string.items_unpriced else R.string.not_measured), style = MaterialTheme.typography.bodySmall)
             }
             Row(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
                 Tag(stringResource(if (s.labourOnly) R.string.labour_only else R.string.quotation))
@@ -177,7 +177,7 @@ fun SiteScreen(app: App, shop: Shop, id: Long, today: LocalDate, modifier: Modif
                 SoftButton(stringResource(R.string.make_bill), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     var made = 0L
                     app.store.update { a ->
-                        val words = Office.Words(ctx.getString(R.string.labour), { t -> ctx.getString(R.string.rent_line, listOf(t.name, t.code).filter { it.isNotEmpty() }.joinToString(" ")) }, word(ctx, s.work))
+                        val words = Office.Words(ctx.getString(R.string.labour), { t -> ctx.getString(R.string.rent_line, listOf(t.name, t.code).filter { it.isNotEmpty() }.joinToString(" ")) }, works(ctx, s))
                         Office.bill(a, id, now, words)?.let { made = a.nextId; Office.save(a, it) } ?: a
                     }
                     if (made != 0L) nav.paper(made)
@@ -196,7 +196,8 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
     var place by rememberSaveable { mutableStateOf(old?.place ?: "") }
     var phone by rememberSaveable { mutableStateOf(old?.phone ?: "") }
     var note by rememberSaveable { mutableStateOf(old?.note ?: "") }
-    var work by rememberSaveable { mutableStateOf(old?.work ?: shop.works.first()) }
+    var works by rememberSaveable { mutableStateOf(ArrayList(old?.works.orEmpty())) }
+    val ctx = LocalContext.current
     var labour by rememberSaveable { mutableStateOf(old?.labourOnly ?: false) }
     var price by rememberSaveable { mutableStateOf(old?.price?.takeIf { it > 0 }?.let(Rupee::typed) ?: "") }
     var measured by rememberSaveable { mutableStateOf(old?.measured ?: false) }
@@ -213,13 +214,14 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
                 Field(stringResource(R.string.note), note, last = true) { note = it }
             }
             Panel {
-                Text(stringResource(R.string.work), style = MaterialTheme.typography.titleSmall)
-                Choices(Book.choices(shop.works, old?.work).map { it to word(it) }, work) { work = it }
+                Text(stringResource(R.string.works_choose), style = MaterialTheme.typography.titleSmall)
+                Several((shop.works + old?.works.orEmpty()).distinct().map { it to word(it) }, works) { works = ArrayList(it) }
             }
             Panel {
                 Segments(listOf(false to stringResource(R.string.quotation), true to stringResource(R.string.labour_only)), labour) { labour = it; rent = null }
-                Segments(listOf(false to stringResource(R.string.fixed_price), true to stringResource(R.string.by_measure)), measured) { measured = it }
-                if (measured) Text(stringResource(R.string.by_measure_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val many = works.size > 1
+                Segments(listOf(false to stringResource(if (many) R.string.one_price else R.string.fixed_price), true to stringResource(if (many) R.string.price_each else R.string.by_measure)), measured) { measured = it }
+                if (measured) Text(stringResource(if (many) R.string.price_each_note else R.string.by_measure_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else MoneyField(stringResource(R.string.agreed_price), price, last = true, hint = stringResource(R.string.agreed_price_hint)) { price = it }
                 if (shop.useTools) {
                     Text(stringResource(R.string.rent_on_bill), style = MaterialTheme.typography.titleSmall)
@@ -228,13 +230,15 @@ fun SiteForm(app: App, shop: Shop, id: Long, modifier: Modifier, nav: Nav) {
                 if (old != null && Book.canDeleteSite(shop, id)) TextButton({ sure = true }) { Text(stringResource(R.string.delete)) }
             }
         }
-        MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), client.isNotBlank()) {
+        MainButton(stringResource(R.string.save), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), client.isNotBlank() && works.isNotEmpty()) {
             var made = 0L
             app.store.update {
                 made = it.nextId
-                Book.saveSite(it, (it.site(id) ?: Site(0, "", "")).copy(client = client.trim(), work = work, place = place.trim(), phone = phone.trim(), note = note.trim(), labourOnly = labour, price = Rupee.parse(price) ?: 0, rent = rent ?: labour, measured = measured))
+                val next = Book.saveSite(it, (it.site(id) ?: Site(0, "", "")).copy(client = client.trim(), work = works.first(), more = works.drop(1), place = place.trim(), phone = phone.trim(), note = note.trim(), labourOnly = labour, price = Rupee.parse(price) ?: 0, rent = rent ?: labour, measured = measured))
+                val before = old?.takeIf { x -> x.measured }?.works.orEmpty()
+                if (!measured) next else Office.plan(next, if (id == 0L) made else id, (works - before.toSet()).map { w -> word(ctx, w) }, (before - works.toSet()).map { w -> word(ctx, w) })
             }
-            // The rates come next.
+            // The prices come next.
             if (old == null && measured) nav.swap("site/$made") else nav.back()
         }
     }

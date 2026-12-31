@@ -32,7 +32,7 @@ class SlipText(val shop: String, val title: String, val who: String, val lines: 
         fun of(ctx: Context, shop: Shop, s: Slip): SlipText {
             val l = ctx.resources.configuration.locales[0]
             fun t(id: Int, vararg a: Any) = ctx.getString(id, *a)
-            fun place(id: Long) = if (id == Shop.WORKSHOP) t(R.string.workshop) else shop.site(id)?.let { "${it.client} · ${word(ctx, it.work)}" } ?: "–"
+            fun place(id: Long) = if (id == Shop.WORKSHOP) t(R.string.workshop) else shop.site(id)?.let { "${it.client} · ${works(ctx, it)}" } ?: "–"
             val lines = buildList {
                 if (s.opening != 0L) add(Line(t(if (s.opening > 0) R.string.slip_before else R.string.slip_owed), Rupee.text(s.opening), s.opening < 0))
                 s.work.forEach { add(Line(t(R.string.slip_days, Span.days(it.minutes, it.full), Rupee.text(it.rate)), Rupee.text(it.amount))) }

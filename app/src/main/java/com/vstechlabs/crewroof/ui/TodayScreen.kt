@@ -47,6 +47,8 @@ fun TodayScreen(app: App, shop: Shop, date: LocalDate, today: LocalDate, modifie
     val marked = remember(shop.days, epoch) { shop.days.filter { it.date == epoch } }
     val open = shop.activeWorkers.filter { w -> marked.none { it.worker == w.id } }
     var chosen by remember(epoch) { mutableStateOf(emptySet<Long>()) }
+    /** Null = one tap on a place sends them there for the whole day. */
+    var places by remember(epoch) { mutableStateOf<List<Long>?>(null) }
     var calendar by remember { mutableStateOf(false) }
     val due = remember(shop, today) { Pay.slips(shop, Week.of(today, shop.payDay)).sumOf { it.due } }
 
@@ -85,9 +87,21 @@ fun TodayScreen(app: App, shop: Shop, date: LocalDate, today: LocalDate, modifie
                     fun send(site: Long?) { app.store.update { Book.assign(it, chosen, epoch, site, now) }; chosen = emptySet() }
                     Text(stringResource(R.string.where), style = MaterialTheme.typography.titleSmall)
                     val off = MaterialTheme.colorScheme.tertiary
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val picked = places
+                    val running = shop.sites.filter { !it.done }
+                    if (picked != null) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (listOf(Shop.WORKSHOP) + running.map { it.id }).forEach { x -> Pill(shop.siteName(x), x in picked) { places = if (x in picked) picked - x else picked + x } }
+                        }
+                        Text(stringResource(R.string.several_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SoftButton(stringResource(R.string.cancel), Modifier.weight(0.4f)) { places = null }
+                            MainButton(stringResource(R.string.put_at, picked.size), Modifier.weight(0.6f), picked.size > 1) { app.store.update { Book.assignShared(it, chosen, epoch, picked, now) }; chosen = emptySet(); places = null }
+                        }
+                    } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PlacePill(stringResource(R.string.workshop), off) { send(Shop.WORKSHOP) }
-                        shop.sites.filter { !it.done }.forEach { s -> PlacePill(s.title(), off) { send(s.id) } }
+                        running.forEach { s -> PlacePill(s.title(), off) { send(s.id) } }
+                        if (running.isNotEmpty()) Pill(stringResource(R.string.several_places), false) { places = emptyList() }
                         PlacePill(stringResource(R.string.absent), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer) { send(null) }
                     }
                 }

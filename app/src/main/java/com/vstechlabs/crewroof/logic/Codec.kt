@@ -22,6 +22,7 @@ object Codec {
 
     private fun line(vararg f: Any) = f.joinToString("\t") { esc(it.toString()) }
     private fun list(t: String) = t.split('\n').filter { it.isNotEmpty() }.also { require(it.isNotEmpty()) }
+    private fun some(t: String?) = t.orEmpty().split('\n').filter { it.isNotEmpty() }
     private fun bit(b: Boolean) = if (b) 1 else 0
 
     fun encode(s: Shop): String {
@@ -29,7 +30,7 @@ object Codec {
         out += line("S", s.name, s.phone, s.payDay.name, s.full, s.nextId, s.trade?.name.orEmpty(), s.roles.joinToString("\n"), s.works.joinToString("\n"),
             bit(s.useTools), bit(s.usePapers), bit(s.marginPercent), s.margin, s.address, s.gstin, s.payTo, s.terms)
         s.workers.forEach { out += line("W", it.id, it.name, it.role, it.wage, it.ot, bit(it.active)) }
-        s.sites.forEach { out += line("P", it.id, it.client, it.work, it.place, it.note, bit(it.labourOnly), bit(it.done), it.price, bit(it.rent), it.ended, it.phone, bit(it.measured)) }
+        s.sites.forEach { out += line("P", it.id, it.client, it.work, it.place, it.note, bit(it.labourOnly), bit(it.done), it.price, bit(it.rent), it.ended, it.phone, bit(it.measured), it.more.joinToString("\n")) }
         s.days.forEach { d -> out += line("D", d.worker, d.date, d.wage, d.ot, d.full, d.parts.joinToString(",") { "${it.site}:${it.minutes}:${it.ot}" }) }
         s.money.forEach { out += line("M", it.id, it.worker, it.kind, it.date, it.forDay, it.amount, it.note) }
         s.photos.forEach { out += line("G", it.file, it.work, it.title, it.date) }
@@ -38,7 +39,7 @@ object Codec {
         s.spends.forEach { out += line("X", it.id, it.site, it.kind, it.date, it.name, it.quantity, it.amount, bit(it.billed), it.file) }
         s.receipts.forEach { out += line("R", it.id, it.site, it.date, it.amount, it.note) }
         s.papers.forEach { p ->
-            out += line("Q", p.id, p.kind, p.number, p.client, p.place, p.work, p.date, p.gst, p.discount, p.note, p.site)
+            out += line("Q", p.id, p.kind, p.number, p.client, p.place, p.work, p.date, p.gst, p.discount, p.note, p.site, p.more.joinToString("\n"))
             p.items.forEach { out += line("I", p.id, it.name, it.unit, it.size, it.quantity, it.rate) } // always right after its paper
         }
         s.rates.forEach { x ->
@@ -67,7 +68,7 @@ object Codec {
                     else it.copy(useTools = f[9] == "1", usePapers = f[10] == "1", marginPercent = f[11] == "1", margin = n(12), address = f[13], gstin = f[14], payTo = f[15], terms = f[16])
                 }
                 "W" -> w += Worker(n(1), f[2], f[3], n(4), n(5), f[6] == "1")
-                "P" -> p += Site(n(1), f[2], f[3], f[4], f[5], f[6] == "1", f[7] == "1").let { if (f.size < 9) it else it.copy(price = n(8), rent = f[9] == "1", ended = n(10), phone = f.getOrElse(11) { "" }, measured = f.getOrNull(12) == "1") }
+                "P" -> p += Site(n(1), f[2], f[3], f[4], f[5], f[6] == "1", f[7] == "1").let { if (f.size < 9) it else it.copy(price = n(8), rent = f[9] == "1", ended = n(10), phone = f.getOrElse(11) { "" }, measured = f.getOrNull(12) == "1", more = some(f.getOrNull(13))) }
                 "D" -> d += Day(n(1), n(2), n(3), n(4), f[5].toInt(), f[6].split(',').filter { it.isNotEmpty() }.map { part -> part.split(':').let { Part(it[0].toLong(), it[1].toInt(), it[2].toInt()) } })
                 "M" -> m += Money(n(1), n(2), MoneyKind.valueOf(f[3]), n(4), n(5), n(6), f[7])
                 "G" -> g += Photo(f[1].also { require(PHOTO_NAME.matches(it)) }, f[2], f[3], n(4))
@@ -75,7 +76,7 @@ object Codec {
                 "Y" -> y += Stay(n(1), n(2), n(3), n(4), n(5), n(6), n(7))
                 "X" -> x += Spend(n(1), n(2), SpendKind.valueOf(f[3]), n(4), f[5], f[6], n(7), f[8] == "1", f[9].also { require(it.isEmpty() || PHOTO_NAME.matches(it)) })
                 "R" -> r += Receipt(n(1), n(2), n(3), n(4), f[5])
-                "Q" -> q += Paper(n(1), PaperKind.valueOf(f[2]), n(3), f[4], f[5], f[6], n(7), gst = f[8].toInt().also { require(it in 0..100) }, discount = n(9), note = f[10], site = n(11))
+                "Q" -> q += Paper(n(1), PaperKind.valueOf(f[2]), n(3), f[4], f[5], f[6], n(7), gst = f[8].toInt().also { require(it in 0..100) }, discount = n(9), note = f[10], site = n(11), more = some(f.getOrNull(12)))
                 "I" -> q[q.lastIndex] = q.last().also { require(it.id == n(1)) }.let { it.copy(items = it.items + Item(f[2], f[3], f[4], n(5), n(6))) }
                 "J" -> j += Rate(n(1), n(2), f[3], f[4], n(5))
                 "N" -> j[j.lastIndex] = j.last().also { require(it.id == n(1)) }.let { it.copy(parts = it.parts + Measure(f[2], f[3], n(4), f[5] == "1")) }

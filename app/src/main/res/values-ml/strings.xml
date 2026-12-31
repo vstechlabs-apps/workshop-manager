@@ -39,7 +39,7 @@
     <string name="same_as">%1$s പോലെ തന്നെ</string>
     <string name="where">എവിടെ?</string>
     <string name="workshop">വർക്ക്ഷോപ്പ്</string>
-    <string name="tap_to_change">സമയം, ഓവർടൈം, സ്ഥലം എന്നിവ മാറ്റാൻ പേരിൽ തൊടുക</string>
+    <string name="tap_to_change">സമയം, ഓവർടൈം മാറ്റാനോ മറ്റൊരു സ്ഥലം ചേർക്കാനോ പേരിൽ തൊടുക</string>
     <string name="give_advance">അഡ്വാൻസ് കൊടുക്കുക</string>
     <string name="start_here">ഇവിടെ തുടങ്ങാം</string>
     <string name="shop_name">സ്ഥാപനത്തിന്റെ പേര്</string>
@@ -328,15 +328,15 @@
     <string name="fixed_price">ഉറപ്പിച്ച തുക</string>
     <string name="by_measure">അളവ് അനുസരിച്ച്</string>
     <string name="by_measure_note">₹85 / ചതുരശ്ര അടി പോലെ നിരക്ക് ഇപ്പോൾ ഉറപ്പിക്കുക, പണി കഴിഞ്ഞ് അളക്കുക. സേവ് ചെയ്ത ശേഷം നിരക്ക് ചേർക്കുക.</string>
-    <string name="measured_work">നിരക്കും അളവും</string>
-    <string name="add_rate">നിരക്ക് ചേർക്കുക</string>
+    <string name="measured_work">ഇനങ്ങളും തുകയും</string>
+    <string name="add_rate">ഇനം ചേർക്കുക</string>
     <string name="rate_per">%2$s: %1$s</string>
     <string name="rate_open">%2$s: %1$s, പണി കഴിഞ്ഞ് അളക്കും</string>
     <string name="rate_total">%1$s, ആകെ</string>
     <string name="measure_it">അളക്കുക</string>
     <string name="measured">അളന്നത്</string>
     <string name="not_measured">അളന്നിട്ടില്ല. അളന്ന ശേഷം ലാഭം കാണാം.</string>
-    <string name="not_all_measured">എല്ലാം അളന്നിട്ടില്ല</string>
+    <string name="not_all_measured">ചില ഇനങ്ങൾക്ക് തുകയോ അളവോ ചേർക്കാനുണ്ട്</string>
     <string name="price_measured">അളവ് അനുസരിച്ചുള്ള തുക</string>
     <string name="tell_client">കസ്റ്റമറെ അറിയിക്കുക</string>
     <string name="measure_hello">നമസ്കാരം %1$s, പണി അളന്നു:</string>
@@ -363,6 +363,18 @@
     <string name="open_note">പിന്നീട് അളക്കുന്ന പണി ഈ തുകയിൽ കൂട്ടിയിട്ടില്ല.</string>
     <string name="measurements">അളവുകൾ</string>
     <string name="gst_extra">ബില്ലിൽ GST %1$d%% കൂടി ചേർക്കും.</string>
+    <string name="works_choose">പണി: ഒന്നോ അതിലധികമോ തിരഞ്ഞെടുക്കുക</string>
+    <string name="one_price">എല്ലാത്തിനും ഒരു തുക</string>
+    <string name="price_each">ഓരോന്നിനും തുക</string>
+    <string name="price_each_note">ഓരോ ഇനത്തിനും സ്വന്തം തുക: ഉറപ്പിച്ച തുക, അല്ലെങ്കിൽ പണി കഴിഞ്ഞ് അളക്കുന്ന നിരക്ക് (₹85 / ചതുരശ്ര അടി പോലെ). സേവ് ചെയ്ത ശേഷം തുക ചേർക്കുക.</string>
+    <string name="unpriced">തുക ചേർത്തിട്ടില്ല</string>
+    <string name="set_price">തുക ചേർക്കുക</string>
+    <string name="items_unpriced">ചില ഇനങ്ങൾക്ക് തുക ചേർത്തിട്ടില്ല. അതിനു ശേഷം ലാഭം കാണാം.</string>
+    <string name="price_hello">നമസ്കാരം %1$s, പണിയുടെ തുക:</string>
+    <string name="price">തുക</string>
+    <string name="several_places">പല സ്ഥലങ്ങളിൽ</string>
+    <string name="several_note">രണ്ടോ അതിലധികമോ തിരഞ്ഞെടുക്കുക. സമയം തുല്യമായി വീതിക്കും; മാറ്റാൻ പിന്നീട് പേരിൽ തൊടുക.</string>
+    <string name="put_at">സേവ്: %1$d സ്ഥലങ്ങൾ</string>
     <string name="work_gate">ഗേറ്റ്</string>
     <string name="work_grill">ഗ്രിൽ</string>
     <string name="work_car_porch">കാർ പോർച്ച്</string>
@@ -468,6 +480,10 @@
         <item>കണക്കുകൾ *ഈ ഫോണിൽ* മാത്രം, അതിനാൽ ബാക്കപ്പ് എടുക്കുക</item>
         <item>ബാക്കപ്പ് ഫയലിന് *പൂട്ടില്ല*: അത് കിട്ടുന്നവർക്ക് കൂലിവിവരങ്ങൾ വായിക്കാം</item>
         <item>അയയ്ക്കുന്ന ഫോട്ടോയിൽ ലൊക്കേഷനോ കസ്റ്റമറുടെ പേരോ ഇല്ല</item>
+    </string-array>
+    <string-array name="new_5">
+        <item>*ഒരു പണിക്കാരൻ പല സൈറ്റിൽ*: ഇന്ന് എന്നതിൽ പേരിൽ തൊട്ട് *പല സ്ഥലങ്ങളിൽ* തിരഞ്ഞെടുക്കുക. സമയം വീതിക്കും, മാറ്റാനും പറ്റും</item>
+        <item>*ഒരു സൈറ്റിൽ പല ഇനങ്ങൾ*, ഗേറ്റും റൂഫിംഗും പോലെ. എല്ലാത്തിനും ഒരു തുക, അല്ലെങ്കിൽ ഓരോന്നിനും തുക</item>
     </string-array>
     <string-array name="new_4">
         <item>*ചതുരശ്ര അടി നിരക്ക്, പണി കഴിഞ്ഞ് അളവ്*: റൂഫിംഗ് പോലുള്ള പണികൾക്ക്. നിരക്ക് ഉറപ്പിക്കുക, അടിയിലും ഇഞ്ചിലും അളക്കുക, തുക ആപ്പ് കണക്കാക്കും</item>
