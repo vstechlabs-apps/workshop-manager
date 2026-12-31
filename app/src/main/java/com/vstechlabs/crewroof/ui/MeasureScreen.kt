@@ -116,7 +116,7 @@ fun RateForm(app: App, shop: Shop, site: Long, id: Long, modifier: Modifier, nav
             nav.back()
         }
     }
-    if (sure) Sure(stringResource(R.string.delete_name, name), null, stringResource(R.string.delete), { sure = false }) { nav.site(site); app.store.update { Office.removeRate(it, id) } }
+    if (sure) Sure(stringResource(R.string.delete_name, name), null, stringResource(R.string.delete), { sure = false }) { nav.backTo("site/$site"); app.store.update { Office.removeRate(it, id) } }
 }
 
 /** The parts that were measured for one rate. */

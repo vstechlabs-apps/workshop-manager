@@ -241,7 +241,7 @@ class ScreensTest {
         tap("Roofing"); icon("Edit"); tap("Delete"); tapLast("Delete"); tap("Set price"); type("Amount", "1000"); tap("Save"); see("Total"); tap("Tell the client"); val text = shadowOf(activity).nextStartedActivity
         assertNotNull(text); assertEquals("Hello Mary, this is the price of the work:\nGate: ₹46,800\nGrill: ₹15,000\nRailing: ₹1,000\nTotal: ₹62,800\nSample Engineering Works, 00000 00000", measureMessage(app, shop, shop.sites.last(), 62800_00))
         assertEquals("Price" to 3, PaperText.measured(app, shop, shop.sites.last(), Sample.today, 62800_00).let { it.title to it.rows.size }); tap("Make a bill"); assertEquals(listOf("Gate", "Grill", "Railing"), shop.papers.last().items.map { it.name })
-        icon("Back"); icon("Edit"); tap("One price for all"); type("Agreed price (optional)", "60000"); tap("Save"); assertFalse(shop.sites.last().measured); icon("Back"); paint("54-several-list")
+        icon("Back"); icon("Edit"); tap("One price for all"); type("Agreed price (optional)", "60000"); tap("Save"); assertFalse(shop.sites.last().measured); icon("Back"); see("Mary · Gate, Grill, Railing"); assertTrue("back to the list, not to the deleted item", rule.onAllNodesWithContentDescription("Add a site").fetchSemanticsNodes().isNotEmpty()); paint("54-several-list")
     }
 
     @Test fun oneWorkerAtSeveralSites() {

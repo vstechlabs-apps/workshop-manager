@@ -114,6 +114,8 @@ class Nav(private val stack: MutableState<ArrayList<String>>, private val forget
     fun editSite(id: Long = 0) = go("editsite/$id")
     /** Leaves this screen for another one, so that Back doesn't return to it. */
     fun swap(screen: String) { back(); go(screen) }
+    /** Leaves every screen that was opened after [screen], such as those of something that was just deleted. */
+    fun backTo(screen: String) { while (at != screen && stack.value.size > 1) back() }
     fun tool(id: Long) = go("tool/$id")
     fun editTool(id: Long = 0) = go("edittool/$id")
     /** [tool] 0 = to be chosen; [site] -1 = to be chosen. */
